@@ -10,65 +10,164 @@
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js">
     <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js">
     <style>
+        :root {
+            --blue: #1d4ed8; --blue-dark: #1e40af; --blue-soft: #eff6ff; --blue-line: #bfdbfe;
+            --ink: #0f172a; --text: #1e293b; --muted: #5b6b82; --line: #e2e8f0; --line-strong: #cbd5e1;
+            --bg: #f3f6fa; --card: #fff; --radius: 8px;
+        }
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; font-family: 'Segoe UI', sans-serif; overflow: hidden; background: #0f172a; }
-        .header { min-height: 45px; background: #0f172a; display: flex; align-items: center; padding: 0 10px; border-bottom: 4px solid #334155; gap: 10px; }
-        .tabs { display: flex; gap: 4px; height: 45px; align-items: flex-end; flex: 1; overflow-x: auto; }
-        .tab { background: #1e293b; color: #94a3b8; border: none; padding: 8px 20px; cursor: pointer; font-weight: bold; font-size: 12px; border-radius: 8px 8px 0 0; white-space: nowrap; }
-        .tab.active { background: #f1f5f9; color: #0f172a; height: 38px; }
-        .tab.admin { color: #fbbf24; }
-        .userbox { display: flex; align-items: center; gap: 8px; font-size: 12px; color: white; }
-        .userbox .who { background: rgba(255,255,255,0.1); padding: 5px 14px; border-radius: 20px; white-space: nowrap; }
-        .userbox button { background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 5px 12px; font-size: 12px; cursor: pointer; white-space: nowrap; }
-        .userbox button:hover { background: rgba(255,255,255,0.25); }
-        .viewwrap { display: none; align-items: center; gap: 6px; color: #fbbf24; font-weight: 600; }
-        .viewwrap select { background: #1e293b; color: white; border: 1px solid #475569; border-radius: 8px; padding: 4px 8px; font-size: 12px; max-width: 200px; }
-        .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: white; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; white-space: nowrap; }
-        .led { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
-        .led.syncing { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
-        #viewBanner { display: none; align-items: center; justify-content: center; gap: 14px; background: #f59e0b; color: #1c1917; font-size: 13px; font-weight: 700; padding: 7px 12px; }
-        #viewBanner button { border: 0; background: #1c1917; color: #fff; border-radius: 16px; padding: 4px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
-        #container { flex: 1; position: relative; background: #f1f5f9; }
+        [hidden] { display: none !important; }
+        body { margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; background: var(--bg); color: var(--text); }
+        button, input, select { font-family: inherit; }
+        button:focus-visible, select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+        .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* THANH ĐIỀU HƯỚNG */
+        .header { position: relative; z-index: 100; min-height: 52px; background: #fff; display: flex; align-items: stretch; padding: 0 12px; border-bottom: 1px solid var(--line-strong); box-shadow: 0 1px 4px rgba(15,23,42,0.06); gap: 12px; }
+        .tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-top: 3px solid transparent; padding: 0 16px; cursor: pointer; font-weight: 700; font-size: 12.5px; white-space: nowrap; transition: background .15s, color .15s; }
+        .tab:hover { background: var(--bg); color: var(--ink); }
+        .tab.active { background: var(--blue-soft); color: var(--blue); border-bottom-color: var(--blue); }
+        .tab:focus-visible { outline-offset: -3px; }
+        .userbox { display: flex; align-items: center; gap: 8px; }
+        .hbtn, .userbtn { display: inline-flex; align-items: center; gap: 8px; height: 38px; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .hbtn { padding: 0 13px; }
+        .hbtn:hover, .userbtn:hover { background: var(--bg); }
+        .hbtn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+        .usermenu { position: relative; }
+        .userbtn { height: 42px; padding: 0 10px 0 5px; }
+        .userbtn.viewing { border-color: #f59e0b; background: #fffbeb; }
+        .avatar { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+        .led { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: #16a34a; }
+        .led.syncing { background: #3b82f6; animation: pulse 1s ease-in-out infinite; }
+        body[data-sync=error] .led { background: #dc2626; }
+        @keyframes pulse { 50% { opacity: .35; } }
+        .utext { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; max-width: 200px; }
+        .utext > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .uname { font-size: 13px; }
+        .urole { font-size: 11px; font-weight: 500; color: var(--muted); }
+        .vtag { font-size: 11px; font-weight: 700; color: #b45309; }
+        .menu { position: absolute; right: 0; top: calc(100% + 8px); width: 268px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px rgba(15,23,42,0.18); padding: 6px; }
+        .mhead { padding: 10px 12px 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+        .mhead b { display: block; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+        .mhead small { display: block; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+        .mstatus { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+        .mstatus i { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+        body[data-sync=syncing] .mstatus i { background: #3b82f6; }
+        body[data-sync=error] .mstatus i { background: #dc2626; }
+        .mview { margin: 0 0 6px; padding: 9px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); font-size: 12px; color: #92400e; }
+        .mview b { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
+        .mview button { width: 100%; border: 1px solid #f59e0b; background: #fff; color: #92400e; border-radius: 6px; padding: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .mitem { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 10px 12px; border-radius: var(--radius); font-size: 13.5px; color: var(--text); cursor: pointer; }
+        .mitem:hover { background: var(--blue-soft); color: var(--blue); }
+        .mitem.danger { color: #b91c1c; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); margin-top: 4px; padding-top: 12px; }
+        .mitem.danger:hover { background: #fef2f2; }
+        .synctoast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 200; display: none; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; background: #fff; border: 1px solid var(--blue-line); color: var(--blue-dark); font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.16); pointer-events: none; white-space: nowrap; max-width: calc(100vw - 24px); }
+        body[data-sync=syncing] .synctoast, body[data-sync=error] .synctoast { display: flex; }
+        body[data-sync=error] .synctoast { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+        /* HỘP THÔNG TIN TÀI KHOẢN */
+        dialog.info { width: 420px; max-width: calc(100vw - 32px); border: 0; border-radius: 14px; padding: 22px; box-shadow: 0 24px 60px rgba(15,23,42,0.3); color: var(--text); }
+        dialog.info::backdrop { background: rgba(15,23,42,0.45); }
+        dialog.info h3 { margin: 0 0 14px; font-size: 17px; color: var(--ink); }
+        dialog.info dl { margin: 0; display: grid; grid-template-columns: 130px 1fr; font-size: 13.5px; }
+        dialog.info dt, dialog.info dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
+        dialog.info dt { color: var(--muted); }
+        dialog.info dd { font-weight: 600; overflow-wrap: anywhere; }
+        dialog.info .foot { display: flex; justify-content: flex-end; margin-top: 18px; }
+
+        #container { flex: 1; position: relative; background: var(--bg); }
         iframe { width: 100%; height: 100%; border: none; position: absolute; visibility: hidden; }
         iframe.active { visibility: visible; z-index: 10; }
-        #adminPanel { position: absolute; inset: 0; overflow: auto; padding: 24px; display: none; z-index: 10; background: #f1f5f9; color: #1e293b; }
+        #adminPanel { position: absolute; inset: 0; overflow: auto; padding: 24px; display: none; z-index: 10; background: var(--bg); color: var(--text); }
         #adminPanel.active { display: block; }
 
         /* LOGIN */
-        #loginScreen { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f172a 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 22px; padding: 34px 32px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); }
+        #loginScreen { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(160deg, #102a5c 0%, #1e40af 100%); display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+        .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 34px 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin: auto; }
         .login-card img { display: block; width: 84px; height: 84px; object-fit: contain; margin: 0 auto 10px; }
-        .login-card h1 { margin: 0; text-align: center; font-size: 19px; color: #0f172a; text-transform: uppercase; }
-        .login-card p.sub { margin: 4px 0 24px; text-align: center; font-size: 13px; font-weight: 600; color: #d97706; }
+        .login-card h1 { margin: 0; text-align: center; font-size: 19px; color: var(--ink); text-transform: uppercase; }
+        .login-card p.sub { margin: 4px 0 24px; text-align: center; font-size: 13px; font-weight: 600; color: var(--blue); }
         .login-card label { display: block; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 6px; }
-        .login-card input { width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 15px; margin-bottom: 16px; }
-        .login-card input:focus { outline: none; border-color: #4f46e5; background: #fff; box-shadow: 0 0 0 4px rgba(79,70,229,0.12); }
-        .login-card .btn-login { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #ea580c, #d97706); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        .login-card input { width: 100%; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #f8fafc; font-size: 15px; margin-bottom: 16px; }
+        .login-card input:focus { outline: none; border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(29,78,216,0.14); }
+        .login-card .btn-login { width: 100%; padding: 13px; border: 0; border-radius: var(--radius); background: var(--blue); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        .login-card .btn-login:hover { background: var(--blue-dark); }
         .login-card .btn-login:disabled { opacity: .6; cursor: wait; }
         .login-err { min-height: 20px; margin-bottom: 10px; color: #dc2626; font-size: 13px; font-weight: 600; text-align: center; }
-        .login-link { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: #4f46e5; cursor: pointer; background: none; border: 0; width: 100%; }
+        .login-link { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--blue); cursor: pointer; background: none; border: 0; width: 100%; }
         .login-foot { margin-top: 18px; text-align: center; font-size: 11.5px; color: #94a3b8; }
 
-        /* ADMIN */
-        .adm h2 { margin: 0 0 4px; font-size: 20px; }
-        .adm .hint { color: #64748b; font-size: 13px; margin-bottom: 14px; line-height: 1.5; }
-        .adm .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); }
-        .adm .card h3 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; }
-        .adm .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-        .adm label.l { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
-        .adm input[type=text], .adm input[type=password], .adm select { width: 100%; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; background: #f8fafc; }
-        .adm .checks { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
-        .adm .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
-        .adm button.primary { background: #2563eb; color: #fff; border: 0; border-radius: 10px; padding: 10px 20px; font-weight: 700; cursor: pointer; margin-top: 12px; }
-        .adm button.small { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .adm button.small.save { background: #059669; color: #fff; border-color: #059669; }
+        /* NÚT DÙNG CHUNG */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; border: 1px solid var(--line-strong); background: #fff; color: var(--text); border-radius: var(--radius); padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn:hover { background: var(--bg); }
+
+        /* QUẢN TRỊ */
+        .adm { max-width: 1120px; margin: 0 auto; }
+        .adm .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+        .adm h2 { margin: 0 0 4px; font-size: 22px; color: var(--ink); }
+        .adm .hint { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.55; }
+        .adm .page-head .hint { margin: 0; }
+        .adm .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+        .adm .card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 15.5px; color: var(--ink); }
+        .adm .card h3 .ib { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius); background: var(--blue-soft); color: var(--blue); }
+        .adm .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        .adm label.l { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        .adm input[type=text], .adm input[type=password], .adm select { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 13.5px; background: #fff; color: var(--text); }
+        .adm select { appearance: none; -webkit-appearance: none; padding-right: 34px; text-overflow: ellipsis; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23475569' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; }
+        .adm input:focus, .adm select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,0.14); }
+        .adm select:disabled { background-color: #f1f5f9; color: var(--muted); cursor: not-allowed; }
+        .adm input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
+        .adm .checks { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+        .adm .checks label, .adm .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 11px; white-space: nowrap; }
+        .adm .checks label:has(input:checked), .adm .chip:has(input:checked) { background: var(--blue-soft); border-color: var(--blue-line); }
+        .adm .chip:has(input:disabled) { cursor: not-allowed; opacity: .75; }
+        .adm button.primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); border-radius: var(--radius); min-height: 38px; padding: 8px 20px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 14px; }
+        .adm button.primary:hover { background: var(--blue-dark); }
+        .adm button.primary:disabled { opacity: .6; cursor: wait; }
+        .adm button.small { border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: var(--radius); min-height: 34px; padding: 6px 18px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .adm button.small:hover { background: var(--blue-dark); }
         .adm table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .adm th { text-align: left; background: #f1f5f9; padding: 10px; font-size: 11px; text-transform: uppercase; color: #475569; }
-        .adm td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        .adm .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
-        .adm .msg.ok { color: #059669; } .adm .msg.err { color: #dc2626; }
-        .tbl-wrap { overflow-x: auto; }
-        .adm .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #92400e; margin-top: 10px; }
+        .adm th { text-align: left; background: #f1f5f9; padding: 11px 12px; font-size: 11.5px; text-transform: uppercase; color: #475569; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        .adm td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        .adm tbody tr:last-child td { border-bottom: 0; }
+        .adm tbody tr:hover { background: #f8fafc; }
+        .adm .appname { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+        .adm .appname .ic { color: var(--blue); }
+        .adm .appchips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .adm .appchips .chip { padding: 5px 9px; font-size: 12.5px; }
+        .adm .uemail { color: var(--muted); font-size: 12px; }
+        .adm .msg { margin-top: 12px; font-size: 13px; font-weight: 600; }
+        .adm .msg:empty { display: none; }
+        .adm .msg.ok, .adm .msg.err { padding: 10px 14px; border-radius: var(--radius); border: 1px solid; }
+        .adm .msg.ok { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+        .adm .msg.err { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+        .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+        .adm .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: #92400e; margin-top: 14px; line-height: 1.5; }
+        .adm .viewrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .adm .viewrow select { width: 340px; max-width: 100%; }
+        .adm #viewState { margin-bottom: 0; }
+
+        /* ĐIỆN THOẠI */
+        @media (max-width: 700px) {
+            .header { padding: 0 8px 0 0; gap: 6px; }
+            .tab { padding: 0 12px; }
+            .hbtn { width: 38px; padding: 0; justify-content: center; }
+            .hbtn span, .utext, .userbtn > .ic { display: none; }
+            .userbtn { width: 42px; padding: 0; justify-content: center; }
+            .userbox { gap: 6px; }
+            .menu { position: fixed; right: 8px; top: 58px; }
+            #adminPanel { padding: 14px 12px; }
+            .adm .card { padding: 16px 14px; }
+            .adm .viewrow select { width: 100%; }
+            .adm table.stack thead { display: none; }
+            .adm table.stack, .adm table.stack tbody, .adm table.stack tr, .adm table.stack td { display: block; width: 100%; }
+            .adm table.stack tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+            .adm table.stack tbody tr:last-child { border-bottom: 0; }
+            .adm table.stack td { border: 0; padding: 5px 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
@@ -93,19 +192,29 @@
 <div class="header" id="header" style="display:none">
     <div class="tabs" id="tabs"></div>
     <div class="userbox">
-        <span class="viewwrap" id="viewWrap">Xem dữ liệu của:
-            <select id="viewSel"></select>
-        </span>
-        <span class="who" id="whoLabel"></span>
-        <button type="button" id="btnChangePw">Đổi mật khẩu</button>
-        <button type="button" id="btnLogout">Đăng xuất</button>
-    </div>
-    <div class="status">
-        <span id="statusText">Sẵn sàng</span>
-        <div id="led" class="led"></div>
+        <button type="button" class="hbtn" id="btnSettings" title="Cài đặt" aria-label="Cài đặt" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Cài đặt</span></button>
+        <div class="usermenu" id="userWrap">
+            <button type="button" class="userbtn" id="btnUser" aria-expanded="false" aria-controls="userMenu">
+                <span class="avatar"><span id="avatarText"></span><span id="led" class="led"></span></span>
+                <span class="utext"><span class="uname" id="whoLabel"></span><span class="urole" id="roleLabel"></span><span class="vtag" id="viewTag" hidden></span></span>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="menu" id="userMenu" hidden>
+                <div class="mhead"><b id="menuName"></b><small id="menuLogin"></small><div class="mstatus"><i></i><span id="menuStatus">Sẵn sàng</span></div></div>
+                <div class="mview" id="menuView" hidden><b id="menuViewText"></b><button type="button" id="btnBackMine">Quay về dữ liệu của tôi</button></div>
+                <button type="button" class="mitem" id="btnInfo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Thông tin tài khoản</button>
+                <button type="button" class="mitem" id="btnChangePw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Đổi mật khẩu</button>
+                <button type="button" class="mitem danger" id="btnLogout"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button>
+            </div>
+        </div>
     </div>
 </div>
-<div id="viewBanner"></div>
+<div class="synctoast" role="status"><span id="statusText">Sẵn sàng</span></div>
+<dialog class="info" id="infoDlg">
+    <h3>Thông tin tài khoản</h3>
+    <dl id="infoList"></dl>
+    <div class="foot"><button type="button" class="btn" id="infoClose">Đóng</button></div>
+</dialog>
 <div id="container" style="display:none"></div>
 
 <script type="module">
@@ -155,6 +264,7 @@ let usersCache = {};      // danh sách tài khoản (chỉ admin)
 let frames = {}, loaded = {}, sentRaw = {}, lastData = {};
 let unsubs = [], cfgUnsub = null, currentKey = null;
 let secondary = null;
+let lastAppKey = null;    // tab nghiệp vụ mở gần nhất (để quay lại từ trang Cài đặt)
 
 /* Đường dẫn dữ liệu của một app theo chế độ */
 /* App 5 mặc định lưu RIÊNG từng người (admin vẫn đổi được trong tab Quản trị) */
@@ -210,7 +320,8 @@ onAuthStateChanged(auth, async user => {
 function showLogin() {
     $('loginScreen').style.display = 'flex';
     $('header').style.display = 'none';
-    $('viewBanner').style.display = 'none';
+    closeMenu(); if ($('infoDlg').open) $('infoDlg').close();
+    document.body.dataset.sync = '';
     $('container').style.display = 'none';
     $('lgBtn').disabled = false;
     $('lgPass').value = '';
@@ -230,17 +341,11 @@ async function startSession(pModes) {
     const changed = sigOld !== null && sigOld !== sigNow;
     try { localStorage.setItem('thads_modes_sig', sigNow); } catch (e) {}
 
-    if (isAdmin) {
-        fillViewSelect();
-        // danh sách tài khoản chỉ để đổ ô "Xem dữ liệu của": tải ngầm, không bắt người dùng chờ
-        get(ref(db, 'users')).then(s => { usersCache = s.val() || {}; const cur = $('viewSel').value; fillViewSelect(); $('viewSel').value = cur; }, () => {});
-    }
-
     $('loginScreen').style.display = 'none';
     $('header').style.display = 'flex';
     $('container').style.display = 'block';
-    $('whoLabel').textContent = me.name + (isAdmin ? ' (Quản trị)' : '');
-    $('viewWrap').style.display = isAdmin ? 'inline-flex' : 'none';
+    fillUserBox();
+    $('btnSettings').hidden = !isAdmin;
     $('lgErr').textContent = ''; $('lgErr').style.color = '#dc2626';
 
     const tabs = $('tabs'), cont = $('container');
@@ -252,12 +357,15 @@ async function startSession(pModes) {
         tabs.appendChild(b);
     });
     if (isAdmin) {
-        const b = document.createElement('button');
-        b.className = 'tab admin'; b.dataset.key = 'admin'; b.textContent = '⚙ QUẢN TRỊ NGƯỜI DÙNG';
-        b.onclick = () => switchApp('admin');
-        tabs.appendChild(b);
         const p = document.createElement('div');
-        p.id = 'adminPanel'; cont.appendChild(p);
+        p.id = 'adminPanel'; p.innerHTML = adminShell(); cont.appendChild(p);
+        $('viewSel').addEventListener('change', onViewChange);
+        $('btnBackMineAdm').onclick = () => backToMine();
+        $('btnBackApp').onclick = () => switchApp(lastAppKey || allowed[0].key);
+        $('btnBackApp').hidden = !allowed.length;
+        fillViewSelect();
+        // danh sách tài khoản chỉ để đổ ô "Xem dữ liệu của": tải ngầm, không bắt người dùng chờ
+        get(ref(db, 'users')).then(s => { usersCache = s.val() || {}; const cur = $('viewSel').value; fillViewSelect(); $('viewSel').value = cur; }, () => {});
     }
     if (!allowed.length && !isAdmin) {
         cont.insertAdjacentHTML('beforeend', '<div style="padding:40px;text-align:center;color:#475569;font-size:16px">Tài khoản của bạn chưa được cấp quyền dùng app nào.<br>Vui lòng liên hệ quản trị viên.</div>');
@@ -324,7 +432,7 @@ async function loadWorkspace(clearAll) {
         unsubs.push(un);
     });
 
-    updateBanner();
+    updateViewState();
     if (currentKey) switchApp(currentKey);
 }
 
@@ -339,7 +447,12 @@ function sendToApp(key) {
 
 window.switchApp = function (key) {
     currentKey = key;
+    if (key !== 'admin') lastAppKey = key;
+    $('btnSettings').classList.toggle('active', key === 'admin');
+    closeMenu();
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.key === key));
+    const on = document.querySelector('.tab.active');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     Object.keys(frames).forEach(k => frames[k].classList.toggle('active', k === key));
     const ap = $('adminPanel');
     if (ap) { ap.classList.toggle('active', key === 'admin'); if (key === 'admin') renderAdmin(); }
@@ -348,26 +461,73 @@ window.switchApp = function (key) {
 /* ===================== ADMIN XEM DỮ LIỆU TỪNG NGƯỜI ===================== */
 function fillViewSelect() {
     const sel = $('viewSel');
+    if (!sel) return;
     sel.innerHTML = '<option value="">Dữ liệu của tôi</option>' +
         Object.entries(usersCache).filter(([uid]) => uid !== me.uid)
             .map(([uid, u]) => '<option value="' + esc(uid) + '">' + esc(u.name || u.email || uid) + '</option>').join('');
-    sel.value = '';
+    sel.value = viewUid !== me.uid ? viewUid : ''; // ô chọn luôn khớp với dữ liệu đang xem
 }
-$('viewSel').addEventListener('change', async e => {
+async function onViewChange(e) {
     viewUid = e.target.value || me.uid;
     await loadWorkspace(false);
-});
-window.backToMine = async () => { viewUid = me.uid; $('viewSel').value = ''; await loadWorkspace(false); };
-
-function updateBanner() {
-    const b = $('viewBanner');
-    const hasPriv = allowed.some(a => modes[a.key] === 'private');
-    if (me && viewUid !== me.uid && hasPriv) {
-        const name = (usersCache[viewUid] || {}).name || viewUid;
-        b.style.display = 'flex';
-        b.innerHTML = '<span>Đang xem và sửa dữ liệu RIÊNG của: ' + esc(name) + ' (các app dùng chung vẫn giữ nguyên)</span><button type="button" onclick="backToMine()">Quay về dữ liệu của tôi</button>';
-    } else { b.style.display = 'none'; b.innerHTML = ''; }
 }
+window.backToMine = async () => { viewUid = me.uid; if ($('viewSel')) $('viewSel').value = ''; await loadWorkspace(false); };
+
+/* Cho biết đang xem dữ liệu của ai: dòng nhỏ dưới tên, menu người dùng và trang Cài đặt */
+function updateViewState() {
+    if (!me) return;
+    const priv = allowed.filter(a => modes[a.key] === 'private');
+    const other = viewUid !== me.uid;
+    const show = other && priv.length > 0;
+    const name = other ? ((usersCache[viewUid] || {}).name || viewUid) : '';
+    $('btnUser').classList.toggle('viewing', show);
+    $('btnUser').title = show ? 'Đang xem và sửa dữ liệu RIÊNG của: ' + name : me.name;
+    $('viewTag').hidden = !show; $('viewTag').textContent = show ? 'Đang xem: ' + name : '';
+    $('roleLabel').hidden = show;
+    $('menuView').hidden = !show; $('menuViewText').textContent = show ? 'Đang xem dữ liệu của: ' + name : '';
+    const st = $('viewState');
+    if (!st) return;
+    $('btnBackMineAdm').hidden = !other;
+    st.className = show ? 'note' : 'hint';
+    const list = priv.map(a => a.name).join(', ');
+    st.textContent = show ? 'Đang xem và sửa dữ liệu RIÊNG của: ' + name + ' (các app dùng chung vẫn giữ nguyên). App đang lưu riêng: ' + list + '.'
+        : priv.length ? 'Chỉ áp dụng cho app đang lưu riêng từng người: ' + list + '.'
+        : 'Hiện chưa có app nào lưu riêng từng người, nên chọn tên khác không làm đổi dữ liệu hiển thị.';
+}
+
+/* ===================== GIAO DIỆN: MENU NGƯỜI DÙNG, TRẠNG THÁI ĐỒNG BỘ ===================== */
+const loginName = () => String((auth.currentUser && auth.currentUser.email) || '').replace(FAKE_DOMAIN, '');
+const roleName = () => me.role === 'admin' ? 'Quản trị' : 'Người dùng';
+function fillUserBox() {
+    $('whoLabel').textContent = me.name;
+    $('roleLabel').textContent = roleName();
+    $('avatarText').textContent = Array.from(me.name.trim().split(/\s+/).pop() || '?')[0];
+    $('menuName').textContent = me.name;
+    $('menuLogin').textContent = loginName() + ' · ' + roleName();
+}
+function setMenu(open) { $('userMenu').hidden = !open; $('btnUser').setAttribute('aria-expanded', String(open)); }
+function closeMenu() { setMenu(false); }
+$('btnUser').addEventListener('click', () => setMenu($('userMenu').hidden));
+$('userMenu').addEventListener('click', e => { if (e.target.closest('button')) closeMenu(); }, true);
+document.addEventListener('click', e => { if (!$('userWrap').contains(e.target)) closeMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('userMenu').hidden) { closeMenu(); $('btnUser').focus(); } });
+window.addEventListener('blur', closeMenu); // bấm vào bên trong app (iframe) cũng đóng menu
+$('btnSettings').addEventListener('click', () => switchApp('admin'));
+$('btnBackMine').addEventListener('click', () => backToMine());
+$('tabs').addEventListener('wheel', e => { const t = $('tabs'); if (t.scrollWidth > t.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { t.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+$('btnInfo').addEventListener('click', () => {
+    const apps = allowed.map(a => esc(a.name)).join('<br>') || 'Chưa được cấp app nào';
+    $('infoList').innerHTML = '<dt>Họ tên</dt><dd>' + esc(me.name) + '</dd><dt>Tài khoản</dt><dd>' + esc(loginName()) + '</dd><dt>Vai trò</dt><dd>' + roleName() + '</dd><dt>Được dùng</dt><dd>' + apps + '</dd>';
+    $('infoDlg').showModal();
+});
+$('infoClose').addEventListener('click', () => $('infoDlg').close());
+
+/* Trạng thái đồng bộ: các hàm lưu vẫn ghi vào #statusText và #led như cũ, phần này chỉ hiển thị */
+new MutationObserver(() => {
+    const t = $('statusText').textContent;
+    $('menuStatus').textContent = t;
+    document.body.dataset.sync = t.indexOf('Lỗi') === 0 ? 'error' : (t === 'Sẵn sàng' ? '' : 'syncing');
+}).observe($('statusText'), { childList: true, characterData: true, subtree: true });
 
 /* ===================== NHẬN LỆNH LƯU TỪ CÁC APP ===================== */
 window.addEventListener('message', async e => {
@@ -655,12 +815,49 @@ $('btnChangePw').addEventListener('click', async () => {
 });
 
 /* ===================== QUẢN TRỊ ===================== */
+const svg = d => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const ICONS = {
+    view:  '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    store: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    move:  '<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',
+    add:   '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.2-6 7-6s7 2 7 6M19 8v6M16 11h6"/>',
+    users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3.2-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M18 15.5c2.5.8 4 2.7 4 5.5"/>',
+    app1:  '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    app2:  '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    app3:  '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/>',
+    app4:  '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    app5:  '<path d="m14 4 6 6M11 7l6 6M17 7l-7 7M12.5 11.5 4 20M13 21h8"/>',
+    other: '<rect x="4" y="4" width="16" height="16" rx="2"/>'
+};
+const cardTitle = (icon, text) => '<h3><span class="ib">' + svg(ICONS[icon]) + '</span>' + text + '</h3>';
+
+/* Khung trang Cài đặt: ô "Xem dữ liệu của" nằm cố định, 4 mục quản trị được vẽ vào #adminBody */
+function adminShell() {
+    return `<div class="adm">
+        <div class="page-head">
+            <div><h2>Quản trị</h2>
+            <div class="hint">Quản trị viên luôn dùng được tất cả app và xem được dữ liệu của từng người (chọn tên ở mục "Xem dữ liệu của" ngay bên dưới).</div></div>
+            <button type="button" class="btn" id="btnBackApp">${svg('<path d="M19 12H5M12 19l-7-7 7-7"/>')}Quay lại ứng dụng</button>
+        </div>
+        <div class="card" id="viewCard">
+            ${cardTitle('view', 'Xem dữ liệu của')}
+            <div class="viewrow">
+                <select id="viewSel" aria-label="Xem dữ liệu của"></select>
+                <button type="button" class="btn" id="btnBackMineAdm" hidden>Quay về dữ liệu của tôi</button>
+            </div>
+            <div id="viewState" class="hint" style="margin-top:12px"></div>
+        </div>
+        <div id="adminBody"></div>
+    </div>`;
+}
+
 async function renderAdmin() {
-    const p = $('adminPanel');
-    p.innerHTML = '<div class="adm"><h2>Quản trị</h2><div class="hint">Đang tải…</div></div>';
+    const p = $('adminBody');
+    p.innerHTML = '<div class="hint">Đang tải…</div>';
     let users = {};
     try { users = (await get(ref(db, 'users'))).val() || {}; usersCache = users; }
-    catch (e) { p.innerHTML = '<div class="adm"><div class="msg err">Không đọc được danh sách: ' + esc(errText(e)) + '</div></div>'; return; }
+    catch (e) { p.innerHTML = '<div class="msg err">Không đọc được danh sách: ' + esc(errText(e)) + '</div>'; return; }
+    fillViewSelect(); updateViewState();
 
     const appChecks = APPS.map(a => `<label><input type="checkbox" data-app="${a.key}"> ${esc(a.name)}</label>`).join('');
     const userOpts = Object.entries(users).map(([uid, u]) => `<option value="${esc(uid)}">${esc(u.name || u.email)} (${esc((u.email || '').replace(FAKE_DOMAIN, ''))})</option>`).join('');
@@ -668,35 +865,32 @@ async function renderAdmin() {
     const rows = Object.entries(users).map(([uid, u]) => {
         const self = uid === me.uid;
         return `<tr data-uid="${esc(uid)}">
-            <td><b>${esc(u.name || '')}</b><div style="color:#64748b;font-size:12px">${esc((u.email || '').replace(FAKE_DOMAIN, ''))}</div></td>
+            <td><b>${esc(u.name || '')}</b><div class="uemail">${esc((u.email || '').replace(FAKE_DOMAIN, ''))}</div></td>
             <td><select data-f="role" ${self ? 'disabled' : ''}><option value="user" ${u.role !== 'admin' ? 'selected' : ''}>Người dùng</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Quản trị</option></select></td>
-            <td>${APPS.map(a => `<label style="display:inline-flex;gap:4px;margin-right:10px;white-space:nowrap"><input type="checkbox" data-app="${a.key}" ${u.role === 'admin' || (u.apps && u.apps[a.key]) ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''}> ${a.key.replace('app', 'App ')}</label>`).join('')}</td>
-            <td><label style="display:inline-flex;gap:4px"><input type="checkbox" data-f="active" ${u.active ? 'checked' : ''} ${self ? 'disabled' : ''}> Hoạt động</label></td>
+            <td><div class="appchips">${APPS.map(a => `<label class="chip" title="${esc(a.name)}"><input type="checkbox" data-app="${a.key}" ${u.role === 'admin' || (u.apps && u.apps[a.key]) ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''}> ${a.key.replace('app', 'App ')}</label>`).join('')}</div></td>
+            <td><label class="chip"><input type="checkbox" data-f="active" ${u.active ? 'checked' : ''} ${self ? 'disabled' : ''}> Hoạt động</label></td>
             <td><button class="small save" data-save="${esc(uid)}">Lưu</button></td>
         </tr>`;
     }).join('');
 
-    const modeRows = APPS.map(a => `<tr><td><b>${esc(a.name)}</b></td><td>
-        <select data-mode="${a.key}">
+    const modeRows = APPS.map(a => `<tr><td><b class="appname">${svg(ICONS[a.key] || ICONS.other)}${esc(a.name)}</b></td><td>
+        <select data-mode="${a.key}" aria-label="Cách lưu: ${esc(a.name)}">
             <option value="shared" ${modes[a.key] !== 'private' ? 'selected' : ''}>Dùng chung (mọi người có quyền cùng thấy một danh sách)</option>
             <option value="private" ${modes[a.key] === 'private' ? 'selected' : ''}>Riêng từng người (mỗi người chỉ thấy dữ liệu của mình)</option>
         </select></td></tr>`).join('');
 
-    p.innerHTML = `<div class="adm">
-        <h2>Quản trị</h2>
-        <div class="hint">Quản trị viên luôn dùng được tất cả app và xem được dữ liệu của từng người (chọn tên ở ô "Xem dữ liệu của" trên thanh trên cùng).</div>
-
+    p.innerHTML = `
         <div class="card">
-            <h3>1. Cách lưu dữ liệu của từng app</h3>
+            ${cardTitle('store', '1. Cách lưu dữ liệu của từng app')}
             <div class="hint">"Dùng chung": cả phòng thấy chung một danh sách. "Riêng từng người": mỗi tài khoản có danh sách riêng, người này không thấy, không sửa, không xóa được dữ liệu của người kia.</div>
-            <div class="tbl-wrap"><table><thead><tr><th style="width:220px">App</th><th>Cách lưu</th></tr></thead><tbody>${modeRows}</tbody></table></div>
+            <div class="tbl-wrap"><table class="stack"><thead><tr><th style="width:260px">App</th><th>Cách lưu</th></tr></thead><tbody>${modeRows}</tbody></table></div>
             <button class="primary" id="modeSave">Lưu cấu hình</button>
             <div class="note">Sau khi lưu, trang tải lại. Dữ liệu đang có ở chế độ cũ <b>không bị xóa</b> nhưng không còn hiển thị ở chế độ mới. Dùng mục 2 bên dưới để chuyển dữ liệu cũ về đúng tài khoản.</div>
             <div class="msg" id="modeMsg"></div>
         </div>
 
         <div class="card">
-            <h3>2. Chuyển dữ liệu dùng chung cũ về một tài khoản</h3>
+            ${cardTitle('move', '2. Chuyển dữ liệu dùng chung cũ về một tài khoản')}
             <div class="hint">Dùng khi một app vừa chuyển sang "Riêng từng người". Sao chép toàn bộ danh sách dùng chung hiện có của app đó vào tài khoản bạn chọn (ví dụ tài khoản admin). Dữ liệu gốc vẫn còn, có thể làm lại.</div>
             <div class="grid">
                 <div><label class="l">App</label><select id="mgApp">${APPS.map(a => `<option value="${a.key}">${esc(a.name)}</option>`).join('')}</select></div>
@@ -707,7 +901,7 @@ async function renderAdmin() {
         </div>
 
         <div class="card">
-            <h3>3. Thêm tài khoản mới</h3>
+            ${cardTitle('add', '3. Thêm tài khoản mới')}
             <div class="grid">
                 <div><label class="l">Họ tên</label><input type="text" id="nuName" placeholder="Nguyễn Văn A"></div>
                 <div><label class="l">Tên đăng nhập hoặc email</label><input type="text" id="nuUser" placeholder="nguyenvana"></div>
@@ -720,11 +914,10 @@ async function renderAdmin() {
         </div>
 
         <div class="card">
-            <h3>4. Danh sách tài khoản (${Object.keys(users).length})</h3>
-            <div class="tbl-wrap"><table><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Được dùng</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5">Chưa có tài khoản.</td></tr>'}</tbody></table></div>
+            ${cardTitle('users', `4. Danh sách tài khoản (${Object.keys(users).length})`)}
+            <div class="tbl-wrap"><table class="stack"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Được dùng</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5">Chưa có tài khoản.</td></tr>'}</tbody></table></div>
             <div class="msg" id="listMsg"></div>
-        </div>
-    </div>`;
+        </div>`;
 
     $('modeSave').onclick = saveModes;
     $('mgBtn').onclick = migrateData;
