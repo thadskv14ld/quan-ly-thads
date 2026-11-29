@@ -99,10 +99,56 @@
             body > header, body > main, body > footer { zoom: 1.1; }
         }
         @media (min-width: 2200px) {
-            body > header, body > main, body > footer { zoom: 1.35; }
+            body > header, body > main, body > footer { zoom: 1.3; }
         }
         @media print {
             body > header, body > main, body > footer { zoom: 1 !important; }
+        }
+
+        /* =========================================
+           BỐ CỤC CÂN ĐỐI NHƯ APP 2 + TIÊU ĐỀ CỐ ĐỊNH (chỉ trên màn hình)
+           ========================================= */
+        @media screen {
+            :root { --gutter: clamp(12px, 2vw, 40px); }
+
+            /* Tiêu đề đứng yên khi cuộn */
+            body > header.text-white { position: sticky; top: 0; z-index: 100; }
+            body > header.text-white > div.mx-auto { max-width: none; padding: 10px var(--gutter); gap: 14px; }
+            body > header.text-white img.w-20 { width: 48px; height: 48px; }
+            body > header.text-white h1 { font-size: 1.25rem; line-height: 1.3; }
+            body > header.text-white p { font-size: 0.8rem; margin-top: 2px; }
+
+            body > main.flex-grow.w-full { max-width: none; padding: 16px var(--gutter); }
+            body > main > section.bg-white { padding: 20px 24px; border-radius: 14px; }
+            body > main > section.bg-white + section { margin-top: 16px !important; }
+            body > main > section.bg-white > div.border-b { margin-bottom: 16px; padding-bottom: 10px; }
+            body > main > section.bg-white h2.text-lg { font-size: 15px; }
+            body > main > section.bg-white div.w-10.h-10 { width: 36px; height: 36px; border-radius: 10px; }
+            body > main > section.bg-white:last-child > * + * { margin-top: 14px !important; }
+
+            /* Form */
+            #mainForm > * + * { margin-top: 14px; }
+            #mainForm > input + div { margin-top: 0; }
+            #mainForm > div.grid { gap: 16px; }
+            #mainForm label.block, #mainForm label.text-sm { font-size: 13px; }
+            #mainForm label.mb-2 { margin-bottom: 6px; }
+            #mainForm input#accountNumber, #mainForm input#amount { height: 42px; padding-top: 0; padding-bottom: 0; border-radius: 10px; font-size: 15px; }
+            #mainForm textarea#memo { min-height: 64px; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+            #mainForm button#btnSubmit { height: 42px; padding-top: 0; padding-bottom: 0; border-radius: 10px; font-size: 13px; }
+
+            /* Danh sách */
+            input#search { height: 42px; border-radius: 10px; }
+            body > main table thead th:nth-child(n) { padding-top: 12px; padding-bottom: 12px; }
+            #historyBody td:nth-child(n) { padding-top: 10px; padding-bottom: 10px; }
+
+            body > footer.bg-white { margin-top: 8px; padding: 14px 0; }
+        }
+        @media screen and (max-width: 640px) {
+            body > header.text-white > div.mx-auto { flex-direction: row; justify-content: flex-start; gap: 10px; padding-top: 8px; padding-bottom: 8px; }
+            body > header.text-white img.w-20 { width: 36px; height: 36px; }
+            body > header.text-white h1 { font-size: 0.85rem; text-align: left; }
+            body > header.text-white p { font-size: 0.65rem; text-align: left; }
+            body > main > section.bg-white { padding: 14px; }
         }
     </style>
 </head>
@@ -306,15 +352,36 @@
     let db = parseDB(lsGet(DB_KEY));
     let currentActiveItem = null;
 
-    /* Mọi thay đổi (thêm/sửa/xóa/ghi chú) đều đi qua hàm này */
-    function saveDB() {
-        const ts = Date.now();
-        const json = JSON.stringify(db);
-        lsSet(DB_KEY, json);
-        lsSet(TS_KEY, ts);
+    /* Các thao tác chưa được máy chủ xác nhận: { id: { seq, item } } hoặc { id: { seq, del: true } } */
+    const PENDING_KEY = 'thads_v5_pending';
+    const SYNCED_KEY = 'thads_v5_synced';
+    let lastSeq = 0;
+    function nextSeq() { lastSeq = Math.max(Date.now(), lastSeq + 1); return lastSeq; }
+    function readPending() {
+        try { const o = JSON.parse(lsGet(PENDING_KEY)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+    }
+    function sendToParent(pending) {
+        const ids = Object.keys(pending);
+        const ops = ids.map(id => pending[id].del ? { op: 'delete', id } : { op: 'set', id, item: pending[id].item });
+        const seq = ids.reduce((m, id) => Math.max(m, pending[id].seq), 0);
         try {
-            window.parent.postMessage({ type: 'DATA_RETURN', app: 'app1', data: { [DB_KEY]: json, [TS_KEY]: String(ts) } }, '*');
+            window.parent.postMessage({ type: 'DATA_RETURN', app: 'app1', ops, seq, data: { [DB_KEY]: JSON.stringify(db), [TS_KEY]: String(lsGet(TS_KEY) || 0) } }, '*');
         } catch (e) {}
+    }
+
+    /* Mọi thay đổi (thêm/sửa/xóa/ghi chú) đều đi qua hàm này */
+    function saveDB(changedIds = [], deletedIds = []) {
+        const pending = readPending();
+        const seq = nextSeq();
+        changedIds.forEach(id => {
+            const item = db.find(x => String(x.id) === String(id));
+            if (item) pending[String(id)] = { seq, item };
+        });
+        deletedIds.forEach(id => { pending[String(id)] = { seq, del: true }; });
+        lsSet(DB_KEY, JSON.stringify(db));
+        lsSet(TS_KEY, Date.now());
+        lsSet(PENDING_KEY, JSON.stringify(pending));
+        sendToParent(pending);
     }
 
     const memoInput = document.getElementById('memo');
@@ -450,7 +517,7 @@
         } else {
             db.unshift(item);
         }
-        saveDB();
+        saveDB([item.id]);
         loadTable();
         popupQRScreen(item);
     };
@@ -685,7 +752,7 @@
 
     function updateNote(id, val) {
         const idx = db.findIndex(x => String(x.id) === String(id));
-        if (idx !== -1) { db[idx].note = val; saveDB(); }
+        if (idx !== -1) { db[idx].note = val; saveDB([id]); }
     }
 
     function loadTable() {
@@ -742,14 +809,14 @@
         if (!confirm("Xóa các bản ghi đã chọn?")) return;
         const ids = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => String(cb.value));
         db = db.filter(x => !ids.includes(String(x.id)));
-        saveDB();
+        saveDB([], ids);
         loadTable();
         showToast("Đã xóa " + ids.length + " bản ghi", "info");
     }
     function delItem(id) {
         if (!confirm("Xóa bản ghi này?")) return;
         db = db.filter(x => String(x.id) !== String(id));
-        saveDB();
+        saveDB([], [id]);
         loadTable();
         showToast("Đã xóa bản ghi", "info");
     }
@@ -787,24 +854,57 @@
     loadTable();
     resetAll();
 
-    /* ---------- Khôi phục dữ liệu từ trang cha ----------
-       Lỗi cũ: mỗi lần nhận RESTORE_DATA app ghi đè dữ liệu và reload, nên danh sách
-       đã xóa bị trả về bản cũ. Nay chỉ khôi phục khi dữ liệu từ trang cha MỚI HƠN
-       dữ liệu đang có, và không reload trang. */
+    /* ---------- Đồng bộ với trang cha ----------
+       Dữ liệu máy chủ là bản chính. Thao tác chưa được xác nhận sẽ được áp lại lên trên
+       và gửi lại, nên dòng đã xóa không bị khôi phục. */
+    function refreshTable() {
+        const a = document.activeElement;
+        if (a && a.type === 'text' && a.closest('#historyBody')) { // đang gõ ghi chú: chờ gõ xong
+            a.addEventListener('blur', () => setTimeout(refreshTable, 0), { once: true });
+            return;
+        }
+        const checked = new Set(Array.from(document.querySelectorAll('.row-check:checked')).map(cb => cb.value));
+        loadTable();
+        document.querySelectorAll('.row-check').forEach(cb => cb.checked = checked.has(cb.value));
+        handleRowCheck();
+    }
+
+    let flushed = false;
     window.addEventListener('message', function (e) {
-        if (!e.data || e.data.type !== 'RESTORE_DATA') return;
+        if (!e.data) return;
+        if (e.data.type === 'APP1_ACK') {
+            const pending = readPending();
+            Object.keys(pending).forEach(id => { if (pending[id].seq <= e.data.seq) delete pending[id]; });
+            lsSet(PENDING_KEY, JSON.stringify(pending));
+            return;
+        }
+        if (e.data.type !== 'RESTORE_DATA') return;
         const d = e.data.payload;
         if (!d || typeof d !== 'object') return;
 
         if (d[DB_KEY] !== undefined) {
-            const localTs = Number(lsGet(TS_KEY) || 0);
-            const remoteTs = Number(d[TS_KEY] || 0);
-            if (localTs === 0 || remoteTs > localTs) {
-                db = parseDB(d[DB_KEY]);
-                lsSet(DB_KEY, JSON.stringify(db));
-                if (remoteTs) lsSet(TS_KEY, remoteTs);
-                loadTable();
+            const cloud = parseDB(d[DB_KEY]);
+            const pending = readPending();
+
+            // Chỉ hỏi một lần: dòng đang có trên máy này nhưng chưa có trên máy chủ
+            if (!lsGet(SYNCED_KEY)) {
+                const inCloud = new Set(cloud.map(x => String(x.id)));
+                const extra = db.filter(x => !inCloud.has(String(x.id)) && !pending[String(x.id)]);
+                lsSet(SYNCED_KEY, '1');
+                if (extra.length && confirm('Máy này có ' + extra.length + ' dòng chưa có trên máy chủ.\nOK = đưa lên máy chủ; Hủy = bỏ các dòng này.')) {
+                    extra.forEach(x => { pending[String(x.id)] = { seq: nextSeq(), item: x }; });
+                }
             }
+
+            const map = new Map(cloud.map(x => [String(x.id), x]));
+            Object.keys(pending).forEach(id => { if (pending[id].del) map.delete(id); else map.set(id, pending[id].item); });
+            const next = Array.from(map.values());
+            const changed = JSON.stringify(next) !== JSON.stringify(db);
+            db = next;
+            lsSet(DB_KEY, JSON.stringify(db));
+            lsSet(PENDING_KEY, JSON.stringify(pending));
+            if (changed) refreshTable();
+            if (!flushed && Object.keys(pending).length) { flushed = true; sendToParent(pending); }
         }
         Object.keys(d).forEach(k => { if (k !== DB_KEY && k !== TS_KEY) lsSet(k, d[k]); });
     });
