@@ -242,7 +242,7 @@ const APPS = [
 ];
 /* Các khóa dữ liệu mà mỗi app lưu trong trình duyệt (xóa khi đổi người xem / chế độ riêng) */
 const LOCAL_KEYS = {
-    app1: ['thads_v5', 'thads_v5_ts'],
+    app1: ['thads_v5', 'thads_v5_ts', 'thads_v5_pending', 'thads_v5_synced'],
     app4: ['thads.docs.v1', 'thads.order.v1'],
     app5: ['thads-hoso-v2']
 };
@@ -539,17 +539,27 @@ window.addEventListener('message', async e => {
     const path = pathFor(appName);
     try {
         if (appName === 'app1') {
-            await runTransaction(ref(db, path), currentData => {
+            // ops = danh sách thao tác thêm/sửa/xóa do app1 gửi lên. Không có ops = bản app1 cũ.
+            const ops = Array.isArray(e.data.ops) ? e.data.ops : null;
+            const source = e.source;
+            const result = await runTransaction(ref(db, path), currentData => {
                 let localData = [];
                 try { localData = JSON.parse(e.data.data['thads_v5']); } catch (err) { return; }
                 let cloudData = [];
                 if (currentData) {
                     try { const parsed = JSON.parse(currentData); cloudData = parsed['thads_v5'] ? JSON.parse(parsed['thads_v5']) : []; }
-                    catch (err) { cloudData = []; }
+                    catch (err) { if (ops) return; cloudData = []; } // dữ liệu máy chủ đọc không được thì không ghi đè
                 }
                 const mergedMap = new Map();
                 cloudData.forEach(item => mergedMap.set(String(item.id), item));
-                localData.forEach(localItem => {
+                if (ops) {
+                    // Áp dụng đúng từng thao tác: dòng đã xóa sẽ bị xóa hẳn trên máy chủ
+                    ops.forEach(o => {
+                        if (!o || o.id == null) return;
+                        if (o.op === 'delete') mergedMap.delete(String(o.id));
+                        else if (o.op === 'set' && o.item) mergedMap.set(String(o.id), o.item);
+                    });
+                } else localData.forEach(localItem => {
                     const id = String(localItem.id);
                     if (mergedMap.has(id)) {
                         const cloudItem = mergedMap.get(id);
@@ -566,7 +576,9 @@ window.addEventListener('message', async e => {
                     return String(B).localeCompare(String(A));
                 });
                 return JSON.stringify({ 'thads_v5': JSON.stringify(mergedArray) });
-            });
+            }, { applyLocally: false });
+            if (!result.committed) throw new Error('Chưa lưu được dữ liệu app1');
+            if (ops && source) source.postMessage({ type: 'APP1_ACK', seq: e.data.seq }, '*');
         } else {
             const str = JSON.stringify(e.data.data);
             if (appName === 'app3') sentRaw.app3 = str; // dữ liệu vừa lưu chính là dữ liệu app3 đang có, khỏi tải lại
