@@ -18,231 +18,220 @@
             --bg-body: #f8fafc;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --border: #e2e8f0;
-            --radius: 22px;
+            --border: #dbe2ea;
+            --radius: 14px;
+            --radius-input: 10px;
+            --ctl-h: 42px;           /* chiều cao chung của ô nhập, nút */
+            --gutter: clamp(12px, 2vw, 40px);   /* lề hai bên, tự co theo màn hình */
         }
 
         * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
         body { background: var(--bg-body); margin: 0; padding: 0; color: #334155; font-size: 14px; }
 
-        /* ---------- HEADER ---------- */
+        /* ---------- HEADER (canh thẳng hàng với nội dung) ---------- */
         .app-header {
             background: linear-gradient(90deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
-            color: white; padding: 22px 32px;
-            display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25);
-            margin-bottom: 30px;
+            color: white; padding: 14px var(--gutter);
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.2);
+            margin-bottom: 20px;
+            position: sticky; top: 0; z-index: 100;   /* giữ tiêu đề cố định khi cuộn */
         }
-        .brand { display: flex; align-items: center; gap: 18px; }
+        .brand { display: flex; align-items: center; gap: 14px; }
         .brand-logo {
-            width: 56px; height: 56px; border-radius: 16px;
+            width: 44px; height: 44px; border-radius: 12px;
             background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.25);
-            display: flex; align-items: center; justify-content: center; font-size: 26px;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
-        .brand h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
-        .brand p { margin: 4px 0 0 0; font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.88); letter-spacing: 0.3px; }
+        .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.2px; line-height: 1.25; }
+        .brand p { margin: 2px 0 0 0; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.9); letter-spacing: 0.3px; }
 
         .header-right { display: flex; align-items: center; gap: 12px; position: relative; }
-        .status-badge {
-            display: inline-flex; align-items: center; gap: 10px;
-            padding: 10px 20px; border-radius: 999px;
-            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
-            font-weight: 600; font-size: 14px;
-        }
-        .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,0.25); }
-
         .settings-btn {
-            background: rgba(255,255,255,0.15); border-radius: 999px; padding: 10px 18px; cursor: pointer;
-            font-weight: 600; display: inline-flex; align-items: center; gap: 8px; font-size: 14px;
+            background: rgba(255,255,255,0.15); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+            font-weight: 600; display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
             border: 1px solid rgba(255,255,255,0.3); transition: all 0.2s; color: white;
         }
         .settings-btn:hover { background: rgba(255,255,255,0.3); }
         .settings-dropdown {
-            display: none; position: absolute; right: 0; top: 52px; background: white; border-radius: 14px;
-            box-shadow: 0 15px 35px rgba(15,23,42,0.2); width: 220px; z-index: 1000; border: 1px solid var(--border); overflow: hidden; text-align: left;
+            display: none; position: absolute; right: 0; top: 44px; background: white; border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(15,23,42,0.2); width: 300px; z-index: 1000; border: 1px solid var(--border); overflow: hidden; text-align: left;
         }
         .settings-dropdown.active { display: block; }
         .settings-dropdown button {
-            width: 100%; text-align: left; padding: 13px 18px; background: none; border: none; font-size: 14px; color: #334155; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 500;
+            width: 100%; text-align: left; padding: 11px 16px; background: none; border: none; font-size: 13px; color: #334155; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 500;
             display: flex; align-items: center; gap: 10px;
         }
         .settings-dropdown button:last-of-type { border-bottom: none; }
         .settings-dropdown button:hover { background: #f8fafc; color: var(--primary); }
 
-        .container { max-width: 1250px; margin: auto; padding: 0 20px 40px 20px; }
+        .container { width: 100%; margin: 0; padding: 0 var(--gutter) 24px; }
 
         /* ---------- CARD ---------- */
         .card {
             background: white; border-radius: var(--radius);
-            box-shadow: 0 10px 40px rgba(15, 23, 42, 0.06); border: 1px solid #eef2f7;
-            overflow: hidden; margin-bottom: 26px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); border: 1px solid #e8edf3;
+            margin-bottom: 16px;
         }
-        .card-body { padding: 34px 38px; }
+        .card-body { padding: 20px 24px; }
 
-        .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; padding-bottom: 18px; border-bottom: 1px solid #eef2f7; }
-        .section-title { font-weight: 800; color: var(--text-main); text-transform: uppercase; font-size: 16px; letter-spacing: -0.2px; }
-        .section-icon {
-            background: var(--primary-soft); color: var(--primary);
-            width: 42px; height: 42px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px;
-            box-shadow: 0 2px 6px rgba(79,70,229,0.12);
-        }
+        .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e8edf3; }
+        .section-header.next { margin-top: 22px; }
+        .section-title { font-weight: 800; color: var(--text-main); text-transform: uppercase; font-size: 14px; }
 
-        .form-row { margin-bottom: 24px; }
-        .row-3-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+        .form-row { margin-bottom: 14px; }
+        .row-3-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
-        label { display: block; font-weight: 600; margin-bottom: 10px; font-size: 13px; color: #475569; text-transform: uppercase; letter-spacing: 0.6px; }
+        /* NHÃN CHỮ ĐEN */
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 12px; color: #000; text-transform: uppercase; letter-spacing: 0.4px; }
 
         input[type="text"], input[type="number"], textarea {
-            width: 100%; padding: 14px 20px; border: 1px solid var(--border); border-radius: 18px;
-            font-size: 15px; font-weight: 500; color: #1e293b; background: #f8fafc; transition: all 0.2s;
+            width: 100%; height: var(--ctl-h); padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-input);
+            font-size: 14px; font-weight: 500; color: #1e293b; background: #f8fafc; transition: all 0.2s;
         }
         input::placeholder, textarea::placeholder { color: #94a3b8; font-weight: 400; }
         input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
-            outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
         }
-        textarea { resize: vertical; min-height: 90px; }
+        textarea { height: auto; padding: 10px 14px; line-height: 1.5; resize: vertical; min-height: 76px; display: block; }
 
         /* HIỆU ỨNG COPY MÀU ĐỎ */
         .is-copy { color: #ef4444 !important; border-color: #fca5a5 !important; font-weight: 600; }
 
-        .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
         .label-row label { margin-bottom: 0; }
 
-        .receiver-row { display: grid; grid-template-columns: 1fr 130px 44px; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .receiver-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 36px; gap: 10px; margin-bottom: 8px; align-items: center; }
+        .receiver-row:last-child { margin-bottom: 0; }
+        .receiver-row input.in-year { padding: 0 8px; }
         .btn-remove {
-            width: 40px; height: 40px; border-radius: 50%; border: none; background: transparent;
-            color: #94a3b8; cursor: pointer; font-size: 16px; transition: all 0.2s;
+            width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent;
+            color: #94a3b8; cursor: pointer; font-size: 15px; transition: all 0.2s;
         }
         .btn-remove:hover { background: #fee2e2; color: #ef4444; }
 
         .btn-add {
             background: var(--primary-soft); border: 1px solid #c7d2fe; color: var(--primary);
-            padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+            padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
             text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;
         }
         .btn-add:hover { background: #e0e7ff; }
 
         /* QUẢN LÝ NGƯỜI GỬI */
-        .sender-chevron { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #475569; pointer-events: none; font-size: 13px; }
+        .sender-chevron { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #475569; pointer-events: none; font-size: 12px; }
         .sender-dropdown {
-            display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(15,23,42,0.12); z-index: 50; max-height: 260px; overflow-y: auto; margin-top: 8px;
+            display: none; position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(15,23,42,0.14); z-index: 50; max-height: 240px; overflow-y: auto; margin-top: 6px;
         }
         .sender-dropdown.active { display: block; }
         .sender-item {
-            padding: 12px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; font-weight: 500; color: #1e293b;
+            padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; font-weight: 500; color: #1e293b;
         }
         .sender-item:hover { background: #f8fafc; color: var(--primary); }
         .sender-actions { display: flex; gap: 5px; }
-        .sender-actions button { background: #f1f5f9; border: none; cursor: pointer; font-size: 13px; color: #64748b; border-radius: 8px; padding: 5px 9px; }
+        .sender-actions button { background: #f1f5f9; border: none; cursor: pointer; font-size: 12px; color: #64748b; border-radius: 7px; padding: 5px 8px; }
         .sender-actions button:hover { color: white; background: var(--primary); }
         .sender-actions button.btn-del:hover { background: #ef4444; }
-        .sender-add-btn { padding: 13px; text-align: center; color: var(--primary); font-weight: 700; cursor: pointer; background: var(--primary-soft); font-size: 13px; border-top: 1px solid var(--border); position: sticky; bottom: 0; }
+        .sender-add-btn { padding: 10px; text-align: center; color: var(--primary); font-weight: 700; cursor: pointer; background: var(--primary-soft); font-size: 12px; border-top: 1px solid var(--border); position: sticky; bottom: 0; }
         .sender-add-btn:hover { background: #e0e7ff; }
+        .sender-warn { display: none; margin-top: 6px; font-size: 12px; font-weight: 600; color: #be123c; }
 
         /* ---------- NÚT HÀNH ĐỘNG ---------- */
-        .action-area { border-top: 1px solid #eef2f7; padding: 22px 38px 28px; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .action-area { border-top: 1px solid #e8edf3; border-radius: 0 0 var(--radius) var(--radius); padding: 14px 24px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
         .btn {
-            border: none; padding: 15px 28px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px;
-            text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; color: white;
-            transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 0.3px;
+            border: none; height: var(--ctl-h); padding: 0 22px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13px;
+            text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: white;
+            transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 0.3px; white-space: nowrap;
         }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-post { background: #2563eb; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); }
-        .btn-direct { background: #059669; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3); }
-        .btn-cancel { background: #64748b; box-shadow: 0 8px 20px rgba(100, 116, 139, 0.25); }
-        .btn-a4 { background: #d97706; box-shadow: 0 8px 20px rgba(217, 119, 6, 0.3); padding: 13px 26px; min-width: 190px; justify-content: center; }
-        .btn-tem { background: #047857; box-shadow: 0 8px 20px rgba(4, 120, 87, 0.3); padding: 13px 26px; min-width: 190px; justify-content: center; }
+        .btn:hover { transform: translateY(-1px); }
+        .action-area .btn { min-width: 230px; }
+        .btn-post { background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+        .btn-direct { background: #059669; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+        .btn-cancel { background: #64748b; box-shadow: 0 4px 12px rgba(100, 116, 139, 0.2); }
+        .btn-a4 { background: #d97706; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25); flex: none; }
+        .btn-tem { background: #047857; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25); flex: none; }
 
         /* ---------- TÌM KIẾM ---------- */
         .search-container {
-            display: flex; gap: 14px; align-items: center; margin-bottom: 26px; background: white;
-            padding: 20px 26px; border-radius: var(--radius); border: 1px solid #eef2f7;
-            box-shadow: 0 10px 40px rgba(15, 23, 42, 0.06); flex-wrap: wrap;
+            display: flex; gap: 10px; align-items: center; margin-bottom: 14px; background: white;
+            padding: 14px 16px; border-radius: var(--radius); border: 1px solid #e8edf3;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); flex-wrap: wrap;
         }
-        .search-box { position: relative; flex: 1; min-width: 240px; max-width: 560px; }
-        .search-box i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 16px; }
-        #searchInput { padding-left: 48px; border-radius: 999px; margin: 0; }
-        .search-spacer { flex: 1; }
+        .search-box { position: relative; flex: 1; min-width: 180px; }
+        .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+        #searchInput { padding-left: 40px; margin: 0; display: block; }
+        .period-select { height: var(--ctl-h); width: 150px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-input); background: #f8fafc; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; }
         .check-pill {
-            display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; white-space: nowrap;
-            margin: 0; padding: 12px 20px; border: 1px solid var(--border); border-radius: 999px; background: #f8fafc;
-            font-size: 13px; color: #334155;
+            display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; white-space: nowrap;
+            height: var(--ctl-h); margin: 0; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-input); background: #f8fafc;
+            font-size: 12px; color: #000;
         }
-        input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+        input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 
         /* ---------- BẢNG DANH SÁCH ---------- */
         .table-card {
-            background: white; border-radius: var(--radius); border: 1px solid #eef2f7;
-            box-shadow: 0 10px 40px rgba(15, 23, 42, 0.06); overflow-x: auto; margin-bottom: 26px;
+            background: white; border-radius: var(--radius); border: 1px solid #e8edf3;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); overflow-x: auto; margin-bottom: 16px;
         }
-        table.main-list { width: 100%; border-collapse: collapse; background: white; min-width: 900px; }
-        table.main-list th { padding: 20px 18px; color: #475569; font-size: 13px; text-transform: uppercase; background: white; border-bottom: 1px solid var(--border); text-align: left; letter-spacing: 0.6px; font-weight: 700; }
-        table.main-list td { padding: 20px 18px; border-bottom: 1px solid #f1f5f9; font-size: 15px; vertical-align: top; color: #1e293b; line-height: 1.6; }
+        table.main-list { width: 100%; min-width: 940px; table-layout: fixed; border-collapse: collapse; background: white; }
+        table.main-list th { padding: 12px 10px; color: #475569; font-size: 12px; text-transform: uppercase; background: white; border-bottom: 1px solid var(--border); text-align: left; letter-spacing: 0.4px; font-weight: 700; }
+        table.main-list td { padding: 12px 10px; border-bottom: 1px solid #eef2f7; font-size: 14px; vertical-align: top; color: #1e293b; line-height: 1.55; overflow-wrap: break-word; }
         table.main-list tbody tr.data-row:hover { background: #fafbff; }
+        table.main-list th:nth-child(1), table.main-list td:nth-child(1) { width: 78px; padding-left: 8px; padding-right: 8px; }
+        table.main-list th:nth-child(2), table.main-list td:nth-child(2) { width: 106px; padding-left: 4px; padding-right: 4px; }
+        table.main-list th:nth-child(3), table.main-list td:nth-child(3) { width: 30%; }
+        table.main-list th:nth-child(5), table.main-list td:nth-child(5) { width: 172px; padding-left: 6px; padding-right: 6px; }
+        table.main-list th:nth-child(6), table.main-list td:nth-child(6) { width: 132px; padding-left: 6px; padding-right: 6px; }
 
-        .date-row td { background: #f5f7ff; padding: 14px 18px !important; font-weight: 700; color: #3730a3; font-size: 15px; border-bottom: 1px solid #e0e7ff; }
-        .date-row i { margin-right: 10px; color: #4f46e5; }
+        table.main-list .date-row td { background: #f5f7ff; padding: 8px 16px; font-weight: 700; color: #3730a3; font-size: 14px; border-bottom: 1px solid #e0e7ff; }
+        .date-row i { margin-right: 8px; color: #4f46e5; }
 
-        .badge { display: inline-block; padding: 7px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; border: 1px solid transparent; white-space: nowrap; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; border: 1px solid transparent; white-space: nowrap; }
         .badge-post { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
         .badge-direct { background: #ecfdf5; color: #047857; border-color: #d1fae5; }
 
         .recv-name { font-weight: 700; color: #0f172a; }
-        .recv-addr { color: #64748b; font-size: 13px; display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; }
-        .recv-addr i { color: #f43f5e; margin-top: 5px; }
-        .recv-phone { color: #64748b; font-size: 13px; display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+        .recv-addr { color: #64748b; font-size: 13px; display: flex; gap: 7px; align-items: flex-start; margin-top: 2px; }
+        .recv-addr i { color: #f43f5e; margin-top: 4px; }
+        .recv-phone { color: #64748b; font-size: 13px; display: flex; gap: 7px; align-items: center; margin-top: 2px; }
         .recv-phone i { color: #059669; }
-        .barcode-text { color: #e11d48; font-family: 'Roboto', Arial, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.8px; font-variant-numeric: tabular-nums; }
-        .btn-del-head { width: 34px; height: 34px; border: none; border-radius: 10px; background: #fff1f2; color: #e11d48; cursor: pointer; font-size: 15px; transition: all 0.15s; }
+        .barcode-text { color: #e11d48; font-family: 'Roboto', Arial, sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; font-variant-numeric: tabular-nums; }
+        .btn-del-head { width: 30px; height: 30px; border: none; border-radius: 8px; background: #fff1f2; color: #e11d48; cursor: pointer; font-size: 13px; transition: all 0.15s; }
         .btn-del-head:hover { background: #e11d48; color: white; }
 
-        /* BỐ CỤC CỘT DANH SÁCH: thu hẹp cột Hình thức / Mã vạch để mở rộng cột Người nhận & Nội dung */
-        table.main-list { table-layout: fixed; min-width: 1100px; }
-        table.main-list td { overflow-wrap: break-word; }
-        table.main-list th:nth-child(1), table.main-list td:nth-child(1) { width: 80px; padding-left: 6px; padding-right: 6px; }
-        table.main-list th:nth-child(2), table.main-list td:nth-child(2) { width: 100px; padding-left: 2px; padding-right: 2px; }
-        table.main-list th:nth-child(3), table.main-list td:nth-child(3) { width: 340px; }
-        table.main-list th:nth-child(5), table.main-list td:nth-child(5) { width: 145px; padding-left: 4px; padding-right: 4px; }
-        table.main-list th:nth-child(6), table.main-list td:nth-child(6) { width: 150px; padding-left: 4px; padding-right: 4px; }
+        .action-btns { display: flex; gap: 6px; justify-content: center; }
+        .btn-icon { width: 34px; height: 34px; border-radius: 9px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: transform 0.15s; }
+        .btn-icon:hover { transform: translateY(-1px); }
+        .btn-edit { background: #fffbeb; color: #d97706; }
+        .btn-copy { background: #eff6ff; color: #2563eb; }
+        .btn-delete { background: #fff1f2; color: #e11d48; }
 
-        .action-btns { display: flex; gap: 10px; justify-content: center; }
-        .btn-icon { width: 40px; height: 40px; border-radius: 12px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: transform 0.15s; }
-        .btn-icon:hover { transform: translateY(-2px); }
-        .btn-edit { background: #fffbeb; color: #d97706; box-shadow: 0 4px 10px rgba(217,119,6,0.15); }
-        .btn-copy { background: #eff6ff; color: #2563eb; box-shadow: 0 4px 10px rgba(37,99,235,0.15); }
-        .btn-delete { background: #fff1f2; color: #e11d48; box-shadow: 0 4px 10px rgba(225,29,72,0.15); }
-
-        /* ---------- FOOTER ---------- */
-        .app-footer { text-align: center; padding: 28px 0 10px; color: #64748b; font-size: 14px; border-top: 1px solid var(--border); margin-top: 40px; }
+        /* ---------- THÔNG BÁO, PHÂN TRANG, FOOTER ---------- */
+        .a2-banner { display: none; margin: 0 0 14px; padding: 10px 16px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-weight: 600; font-size: 13px; }
+        .a2-banner.error { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+        .view-info { font-size: 13px; color: #64748b; font-weight: 700; margin: 0 0 8px 4px; }
+        .more-bar { display: none; text-align: center; margin: 0 0 16px; color: #64748b; font-size: 13px; font-weight: 600; }
+        .more-bar .btn-add { margin-left: 10px; }
+        .app-footer { text-align: center; padding: 16px 0 0; color: #64748b; font-size: 13px; border-top: 1px solid var(--border); margin-top: 24px; }
         .app-footer p { margin: 0; }
 
+        /* ---------- THEO KÍCH THƯỚC MÀN HÌNH ---------- */
+        @media (min-width: 1700px) { html { zoom: 1.1; } }
+        @media (min-width: 2200px) { html { zoom: 1.3; } }
         @media (max-width: 900px) {
             .row-3-cols { grid-template-columns: 1fr; }
-            .card-body { padding: 24px 20px; }
-            .action-area { padding: 20px; justify-content: center; }
-            .app-header { padding: 18px 20px; }
-            .brand h1 { font-size: 1.2rem; }
+            .card-body { padding: 16px; }
+            .action-area { padding: 14px 16px; }
+            .receiver-row { grid-template-columns: minmax(0, 1fr) 100px 36px; gap: 6px; }
         }
-
-        /* =========================================
-           ĐIỀU CHỈNH HIỂN THỊ THEO KÍCH THƯỚC MÀN HÌNH
-           (chỉ thêm mới - không thay đổi phần khác)
-           ========================================= */
-        /* Khung nội dung co giãn theo màn hình */
-        .container { width: 100%; max-width: 1250px; }
-        @media (min-width: 1400px) { .container { max-width: 100%; padding-left: 40px; padding-right: 40px; } }
-        @media (min-width: 1700px) { html { zoom: 1.1; } }
-        @media (min-width: 2200px) { html { zoom: 1.35; } }
-
-        /* Máy nhỏ / bị scale 125-150%: bớt chật bảng */
-        @media (max-width: 1250px) {
-            table.main-list { min-width: 980px; }
-            table.main-list th:nth-child(3), table.main-list td:nth-child(3) { width: 280px; }
-            .card-body { padding: 26px 24px; }
+        @media (max-width: 600px) {
+            .app-header { flex-wrap: nowrap; padding-top: 10px; padding-bottom: 10px; gap: 8px; }
+            .brand { min-width: 0; }
+            .brand-logo { display: none; }
+            .brand h1 { font-size: 1rem; }
+            .brand p { font-size: 0.7rem; }
+            .header-right { flex: none; }
         }
-
         /* Giữ nguyên khi in */
         @media print { html { zoom: 1 !important; } }
 
@@ -264,25 +253,6 @@
             .footer-col { width: 48%; text-align: center; }
             .is-direct .barcode-col { display: none !important; }
             #printSenderName { font-weight: bold; margin-top: 60px; font-size: 12pt; }
-        }
-
-        /* ===== BẢN LƯU THEO THÁNG: bổ sung ===== */
-        .period-select { padding: 12px 16px; border: 1px solid var(--border); border-radius: 999px; background: #f8fafc; font-size: 14px; font-weight: 600; color: #334155; cursor: pointer; max-width: 190px; }
-        .a2-banner { display: none; margin: 0 0 20px; padding: 14px 20px; border-radius: 16px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-weight: 600; font-size: 14px; }
-        .a2-banner.error { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
-        .view-info { font-size: 13px; color: #64748b; font-weight: 700; margin: -8px 0 14px 8px; }
-        .more-bar { display: none; text-align: center; margin: -6px 0 26px; color: #64748b; font-size: 14px; font-weight: 600; }
-        .more-bar .btn-add { margin-left: 10px; }
-        .settings-dropdown { width: 300px; }
-        .period-select { padding: 11px 14px; max-width: 150px; }
-        .search-container { gap: 10px; padding: 18px 22px; }
-        .search-box { min-width: 180px; }
-        .search-container .check-pill { padding: 11px 16px; }
-        .btn-a4, .btn-tem { min-width: 0 !important; padding: 12px 20px !important; flex: none; }
-        @media (min-width: 900px) {
-            .search-container { flex-wrap: nowrap; }
-            .search-box { min-width: 120px; }
-            .search-spacer { display: none; }
         }
     </style>
 </head>
@@ -324,18 +294,18 @@
                 <div id="receiverContainer">
                     <div class="receiver-row">
                         <input type="text" class="in-name" placeholder="Nhập họ tên người nhận hoặc đơn vị..." oninput="this.classList.remove('is-copy')">
-                        <input type="number" class="in-year" placeholder="Năm" style="text-align: center;" oninput="this.classList.remove('is-copy')">
+                        <input type="number" class="in-year" placeholder="Năm sinh" style="text-align: center;" oninput="this.classList.remove('is-copy')">
                         <button type="button" class="btn-remove" onclick="this.parentElement.remove()" title="Xóa"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
             </div>
 
             <div class="form-row">
-                <label>Địa chỉ chi tiết (Nơi nhận)</label>
+                <label>Địa chỉ (Nơi nhận)</label>
                 <input type="text" id="inAddr" placeholder="Số nhà, đường, thôn/xóm, xã/phường, tỉnh..." oninput="this.classList.remove('is-copy')">
             </div>
 
-            <div class="section-header" style="margin-top: 40px;">
+            <div class="section-header next">
                 <div class="section-title">Chi tiết Văn bản &amp; Gửi</div>
             </div>
 
@@ -345,13 +315,14 @@
                 <div>
                     <label>Người gửi (Ký tên)</label>
                     <div style="position: relative;" id="senderWrapper">
-                        <input type="text" id="inSender" placeholder="Chọn hoặc nhập tên..." style="font-weight: 600; color: #0f172a; padding-right: 46px;" onclick="toggleSenderDropdown()" oninput="filterSenderList()" autocomplete="off">
+                        <input type="text" id="inSender" placeholder="Chọn hoặc nhập tên..." style="font-weight: 600; color: #0f172a; padding-right: 38px;" onclick="toggleSenderDropdown()" oninput="rememberSender(); filterSenderList()" onkeydown="if (event.key === 'Enter' || event.key === 'Tab') { commitSender(); toggleSenderDropdown(true); }" autocomplete="off">
                         <i class="fa-solid fa-chevron-down sender-chevron"></i>
                         <div id="senderDropdown" class="sender-dropdown">
                             <div id="senderList"></div>
                             <div class="sender-add-btn" onclick="addSender()"><i class="fa-solid fa-plus"></i> THÊM TÊN MỚI</div>
                         </div>
                     </div>
+                    <div id="senderWarn" class="sender-warn">Trình duyệt đang không cho lưu, tên người gửi sẽ mất khi mở lại.</div>
                 </div>
             </div>
 
@@ -384,12 +355,12 @@
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" id="searchInput" placeholder="Tìm tên, địa chỉ, nội dung..." oninput="viewLimit = PAGE; renderTable()">
         </div>
-        <div class="search-spacer"></div>
         <label class="check-pill">
             <input type="checkbox" id="checkShowDate"> HIỆN NGÀY
         </label>
         <button class="btn btn-a4" onclick="printA4()"><i class="fa-solid fa-print"></i> IN A4</button>
-        <button class="btn btn-tem" onclick="printTem()"><i class="fa-solid fa-barcode"></i> IN TEM</button>    </div>
+        <button class="btn btn-tem" onclick="printTem()"><i class="fa-solid fa-barcode"></i> IN TEM</button>
+    </div>
 
     <div class="view-info no-print" id="viewInfo"></div>
 
@@ -485,8 +456,32 @@
     let reqSeq = 0;
     const hay = new WeakMap();
     let renderTimer = null;
+    // Lưu vào localStorage, kèm cookie dự phòng khi localStorage bị chặn hoặc đầy
+    function storeGet(key) {
+        try { const v = localStorage.getItem(key); if (v !== null) return v; } catch (e) {}
+        try {
+            const c = document.cookie.split('; ').find(x => x.startsWith(key + '='));
+            if (c) return decodeURIComponent(c.slice(key.length + 1));
+        } catch (e) {}
+        return null;
+    }
+    function storeSet(key, value) {
+        let ok = false;
+        try { localStorage.setItem(key, value); ok = true; } catch (e) {
+            try { localStorage.removeItem(key); } catch (e2) {}   // bỏ giá trị cũ để đọc bản mới từ cookie
+        }
+        try {
+            const enc = encodeURIComponent(value);
+            if (enc.length < 3800) {
+                document.cookie = key + '=' + enc + '; max-age=31536000; path=/; SameSite=Lax';
+                if (document.cookie.split('; ').includes(key + '=' + enc)) ok = true;
+            }
+        } catch (e) {}
+        return ok;
+    }
     let senders = [];
-    try { senders = JSON.parse(localStorage.getItem('thads_senders')) || []; } catch (e) { senders = []; }
+    try { senders = JSON.parse(storeGet('thads_senders')) || []; } catch (e) { senders = []; }
+    if (!Array.isArray(senders)) senders = [];
 
     // ---------------------------------------------------------------
     // TIỆN ÍCH
@@ -689,7 +684,7 @@
         div.className = 'receiver-row';
         const cls = isRed ? 'is-copy' : '';
         div.innerHTML = `<input type="text" class="in-name ${cls}" value="${esc(n)}" placeholder="Nhập họ tên người nhận hoặc đơn vị..." oninput="this.classList.remove('is-copy')">
-                         <input type="number" class="in-year ${cls}" value="${esc(y)}" style="text-align:center;" placeholder="Năm" oninput="this.classList.remove('is-copy')">
+                         <input type="number" class="in-year ${cls}" value="${esc(y)}" style="text-align:center;" placeholder="Năm sinh" oninput="this.classList.remove('is-copy')">
                          <button type="button" class="btn-remove" onclick="this.parentElement.remove()" title="Xóa"><i class="fa-solid fa-xmark"></i></button>`;
         $('receiverContainer').appendChild(div);
     }
@@ -729,7 +724,7 @@
         const ops = [{ op: 'upsert', month, rec }];
         applyLocal(ops);
         sendOps(ops);
-        try { localStorage.setItem('thads_last_sender', $('inSender').value); } catch (e) {}
+        commitSender();
 
         // Nếu bản ghi nằm ngoài kỳ đang xem thì chuyển sang kỳ chứa nó
         if (!periodKeys().includes(month)) {
@@ -828,14 +823,26 @@
         });
     }
     function filterSenderList() { renderSenderList($('inSender').value); $('senderDropdown').classList.add('active'); }
-    function selectSender(name) { $('inSender').value = name; toggleSenderDropdown(true); }
-    function saveSenders() { try { localStorage.setItem('thads_senders', JSON.stringify(senders)); } catch (e) {} }
+    function selectSender(name) { $('inSender').value = name; rememberSender(); toggleSenderDropdown(true); }
+    function showSenderWarn(ok) { $('senderWarn').style.display = ok ? 'none' : 'block'; }
+    function saveSenders() { showSenderWarn(storeSet('thads_senders', JSON.stringify(senders))); }
+    // Ghi nhớ ngay tên đang nhập để lần sau mở lên vẫn còn
+    function rememberSender() { showSenderWarn(storeSet('thads_last_sender', $('inSender').value)); }
+    // Nhập xong: ghi nhớ và thêm tên vào danh sách chọn
+    function commitSender() {
+        rememberSender();
+        const name = $('inSender').value.trim();
+        if (name && !senders.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+            senders.push({ id: Date.now(), name: name });
+            saveSenders();
+        }
+    }
     function addSender() {
         const name = prompt("Nhập tên người gửi mới:");
         if (name && name.trim() !== '') {
-            senders.push({ id: Date.now(), name: name.trim() });
-            saveSenders();
-            renderSenderList($('inSender').value);
+            $('inSender').value = name.trim();
+            commitSender();
+            renderSenderList();
         }
     }
     function editSender(id, event) {
@@ -843,16 +850,26 @@
         const sender = senders.find(s => s.id === id);
         if (sender) {
             const newName = prompt("Sửa tên người gửi:", sender.name);
-            if (newName && newName.trim() !== '') { sender.name = newName.trim(); saveSenders(); renderSenderList($('inSender').value); }
+            if (newName && newName.trim() !== '') {
+                if ($('inSender').value.trim() === sender.name) { $('inSender').value = newName.trim(); rememberSender(); }
+                sender.name = newName.trim(); saveSenders(); renderSenderList();
+            }
         }
     }
     function deleteSender(id, event) {
         event.stopPropagation();
-        if (confirm("Xóa người gửi này khỏi danh sách?")) { senders = senders.filter(s => s.id !== id); saveSenders(); renderSenderList($('inSender').value); }
+        if (confirm("Xóa người gửi này khỏi danh sách?")) {
+            const gone = senders.find(s => s.id === id);
+            if (gone && $('inSender').value.trim().toLowerCase() === gone.name.toLowerCase()) { $('inSender').value = ''; rememberSender(); }
+            senders = senders.filter(s => s.id !== id); saveSenders(); renderSenderList();
+        }
     }
     document.addEventListener('click', function (e) {
         const senderWrapper = $('senderWrapper');
-        if (senderWrapper && !senderWrapper.contains(e.target)) toggleSenderDropdown(true);
+        if (senderWrapper && !senderWrapper.contains(e.target)) {
+            if ($('senderDropdown').classList.contains('active')) commitSender();
+            toggleSenderDropdown(true);
+        }
         const settingsDropdown = $('settingsDropdown');
         const settingsBtn = document.querySelector('.settings-btn');
         if (settingsDropdown && settingsBtn && !settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) settingsDropdown.classList.remove('active');
@@ -957,6 +974,7 @@
     function printA4() {
         const selected = selectedRecords();
         if (selected.length === 0) return alert("Chọn dòng cần in!");
+        commitSender();
         const isDirect = selected.every(i => i.type === 'DIRECT');
         $('a4MainTitle').innerText = isDirect ? "DANH SÁCH GỬI CÔNG VĂN, QUYẾT ĐỊNH, THÔNG BÁO..." : "DANH SÁCH GỬI CÔNG VĂN, QUYẾT ĐỊNH, THÔNG BÁO... QUA BƯU ĐIỆN";
         $('footerConfirmLabel').innerText = isDirect ? "XÁC NHẬN CỦA BÊN NHẬN" : "XÁC NHẬN CỦA BƯU ĐIỆN";
@@ -1041,7 +1059,7 @@
     // KHỞI ĐỘNG
     // ---------------------------------------------------------------
     window.onload = () => {
-        try { $('inSender').value = localStorage.getItem('thads_last_sender') || ''; } catch (e) {}
+        $('inSender').value = storeGet('thads_last_sender') || '';
         fillPeriodSelects();
         doRender();
         refreshLegacyBtn();
