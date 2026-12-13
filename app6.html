@@ -385,9 +385,10 @@ function editRec(id){const isNew=id==='new',r=isNew?newRec():ALL.find(x=>x.id==i
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editRec(b.dataset.edit)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;b.blur();const k=b.dataset.m;k==='new'?editRec('new'):go(k)});
 addEventListener('beforeprint',()=>document.body.classList.toggle('prec',!$('#modal').hidden&&!!$('#modal .dg')));addEventListener('afterprint',()=>document.body.classList.remove('prec'));
-(async()=>{try{DB=await new Promise((res,rej)=>{const r=indexedDB.open('thada-luutru',1);r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});await load();go('search')}catch(e){toast('Không mở được IndexedDB (đang ở chế độ riêng tư?): '+e.message,1)}})();
+(async()=>{try{DB=await new Promise((res,rej)=>{const r=indexedDB.open('thada-luutru-online',1);r.onupgradeneeded=()=>{r.result.createObjectStore('records',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});await load();go('search')}catch(e){toast('Không mở được IndexedDB (đang ở chế độ riêng tư?): '+e.message,1)}})();
 
 </script><div id=gate>Đang kiểm tra đăng nhập…</div>
+<script>setTimeout(()=>{const g=document.getElementById('gate');if(!g.hidden&&g.textContent.startsWith('Đang kiểm tra'))g.textContent='Không kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.'},15000)</script>
 <style>#gate{position:fixed;inset:0;z-index:999;background:#f4f6fd;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:600;color:#334155}#gate[hidden]{display:none}
 body.viewer [data-edit],body.viewer [data-m=new],body.viewer [data-m=import],body.viewer [data-m=store],body.viewer [data-m=backup],body.viewer [data-nvx],body.viewer [data-nv][title="Sửa"],body.viewer [data-act=delrec]{display:none!important}</style>
 <script type="module">
@@ -405,31 +406,32 @@ const firebaseConfig = {
 };
 const app=initializeApp(firebaseConfig),db=getDatabase(app),gate=document.getElementById('gate'),R=p=>ref(db,'luutru/'+p);
 const say=t=>{gate.hidden=false;gate.textContent=t};
-let admin=false,me=null,NVC={},M={k:'cloud',uid:'',last:0,h:{}},busy=Promise.resolve(),timer;
+let admin=false,me=null,NVC={},M={k:'cloud',uid:'',last:0,h:{}},busy=Promise.resolve(),timer,dirty=false;
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h+':'+t.length};
+const nvKey=r=>{const t=[r.dupKey,r.file,r.sheet,r.row,r.row?'':r.imported].join('|');let h=52711;for(let i=t.length-1;i>=0;i--)h=(h*31+t.charCodeAt(i))|0;return 'k'+hash(t).replace(/[:-]/g,'_')+'_'+(h>>>0)};
 const saveM=()=>T('meta','readwrite',t=>{t.objectStore('meta').put(M)});
 const queue=f=>busy=busy.then(f).catch(e=>{console.error(e);toast('Lỗi đồng bộ: '+e.message,1)});
 const T0=T,load0=load;
-const overlay=()=>ALL.forEach(r=>{const v=NVC[r.id];if(!v)return;let ch=false;['nv','tien'].forEach(k=>{if(v[k]!==undefined){r[k]=v[k];ch=true}});if(ch)r.hay+=' | '+N([r.nv,r.tien].join(' | '))});
+const overlay=()=>ALL.forEach(r=>{const v=NVC[nvKey(r)];if(!v)return;let ch=false;['nv','tien'].forEach(k=>{if(v[k]!==undefined){r[k]=v[k];ch=true}});if(ch)r.hay+=' | '+N([r.nv,r.tien].join(' | '))});
 load=async()=>{await load0();overlay()};
 const redraw=async()=>{await load();CMA=null;if(!$('#p-search').hidden)runSearch()};
 async function pull(){const snap=await get(query(R('data'),orderByChild('u'),startAt(M.last+1))),list=[];snap.forEach(c=>{list.push([c.key,c.val()])});if(!list.length)return;
   await T0('records','readwrite',t=>{const o=t.objectStore('records');list.forEach(([id,v])=>{if(v.del){o.delete(+id);delete M.h[id]}else{o.put(JSON.parse(v.j));M.h[id]=hash(v.j)}M.last=Math.max(M.last,v.u)})});
   await saveM();await redraw()}
 /* Quản trị: đẩy mọi thay đổi (nhập Excel, sửa, xóa, khôi phục) lên mạng */
-async function push(){if(!admin)return;const all=await T0('records','readonly',t=>t.objectStore('records').getAll()),seen={},ch=[];
+async function push(){if(!admin)return;dirty=true;const all=await T0('records','readonly',t=>t.objectStore('records').getAll()),seen={},ch=[];
   for(const r of all){const c={...r};delete c._i;const j=JSON.stringify(c),h=hash(j);seen[r.id]=1;if(M.h[r.id]!==h)ch.push([r.id,{j,u:serverTimestamp()},h])}
-  Object.keys(M.h).forEach(id=>{if(!seen[id])ch.push([id,{del:true,u:serverTimestamp()},null])});if(!ch.length)return;
+  Object.keys(M.h).forEach(id=>{if(!seen[id])ch.push([id,{del:true,u:serverTimestamp()},null])});if(!ch.length){dirty=false;return}
   for(let i=0;i<ch.length;i+=400){const part=ch.slice(i,i+400),up={};part.forEach(([id,v])=>up['data/'+id]=v);gate.hidden=true;toast(`Đang lưu lên mạng ${Math.min(i+400,ch.length)}/${ch.length}…`);
     await update(ref(db,'luutru'),up);part.forEach(([id,,h])=>{if(h)M.h[id]=h;else delete M.h[id]});await saveM()}
-  await set(R('ver'),serverTimestamp());toast('Đã lưu lên mạng')}
-T=async(st,mode,fn)=>{const out=await T0(st,mode,fn);if(st==='records'&&mode==='readwrite'&&admin){clearTimeout(timer);timer=setTimeout(()=>queue(push),800)}return out};
+  await set(R('ver'),serverTimestamp());dirty=false;toast('Đã lưu lên mạng')}
+T=async(st,mode,fn)=>{const out=await T0(st,mode,fn);if(st==='records'&&mode==='readwrite'&&admin){dirty=true;clearTimeout(timer);timer=setTimeout(()=>queue(push),800)}return out};
 saveNv=async(r,k,v)=>{if(!admin&&r[k])return toast('Chỉ quản trị mới được sửa',1);
-  try{await update(R('nv/'+r.id),{[k]:v});r[k]=v;r.hay+=' | '+N(v);openRec(r.id);toast('Đã lưu')}catch(e){toast('Không lưu được: '+e.message,1)}};
+  try{await update(R('nv/'+nvKey(r)),{[k]:v});NVC[nvKey(r)]={...NVC[nvKey(r)],[k]:v};r[k]=v;r.hay+=' | '+N(v);openRec(r.id);toast('Đã lưu')}catch(e){toast('Không lưu được: '+e.message,1)}};
 const edit0=editRec,go0=go;
 editRec=id=>admin?edit0(id):toast('Tài khoản này chỉ được tra cứu',1);
 go=p=>{if(!admin&&['import','store','backup'].includes(p))return;return go0(p)};
-addEventListener('beforeunload',e=>{if(timer&&admin&&gate.hidden&&document.querySelector('.syncing'))e.preventDefault()});
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 async function wipe(){await T0('records','readwrite',t=>{t.objectStore('records').clear()});M={k:'cloud',uid:'',last:0,h:{}};await saveM();ALL=[]}
 while(!DB)await new Promise(r=>setTimeout(r,100));
 let offs=[];
@@ -440,7 +442,7 @@ onAuthStateChanged(getAuth(app),async u=>{offs.forEach(f=>f());offs=[];
     me=u.uid;admin=p.role==='admin';document.body.classList.toggle('viewer',!admin);
     const old=(await T0('meta','readonly',t=>t.objectStore('meta').get('cloud')));
     if(old&&old.uid===u.uid)M=old;else{await wipe();M.uid=u.uid;await saveM()}
-    say('Đang tải dữ liệu từ mạng…');await pull();await redraw();gate.hidden=true;
+    say('Đang tải dữ liệu từ mạng…');await pull();await redraw();gate.hidden=true;if(admin)queue(push);
     offs.push(onValue(R('ver'),()=>queue(pull)),onValue(R('nv'),s=>{NVC=s.val()||{};queue(redraw)}));
   }catch(e){say('Không tải được dữ liệu: '+e.message)}});
 </script>
