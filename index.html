@@ -192,6 +192,29 @@
         .adm .viewrow select { width: 340px; max-width: 100%; }
         .adm #viewState { margin-bottom: 0; }
 
+        /* QUẢN LÝ TÀI KHOẢN: nút thao tác + hộp thoại đổi MK / xóa / đặt lại */
+        .adm .rowact { display: flex; flex-wrap: wrap; gap: 6px; }
+        .adm button.small.ghost { background: #fff; color: var(--blue); }
+        .adm button.small.ghost:hover { background: var(--blue-soft); }
+        .adm button.small.danger { background: #fff; color: #b91c1c; border-color: #fecaca; }
+        .adm button.small.danger:hover { background: #fef2f2; }
+        dialog.info .foot { gap: 8px; }
+        dialog.info .dtext { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; }
+        dialog.info .dfield { margin-bottom: 12px; }
+        dialog.info .dfield label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+        dialog.info .dfield input[type=text], dialog.info .dfield input[type=password] { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 14px; background: #fff; color: var(--text); }
+        dialog.info .dfield input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,0.14); }
+        dialog.info .dcheck { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 1.45; cursor: pointer; }
+        dialog.info .dcheck input { margin-top: 2px; flex: none; }
+        dialog.info .dmsg { margin-top: 12px; font-size: 13px; font-weight: 600; line-height: 1.5; color: #b91c1c; }
+        dialog.info .dmsg:empty { display: none; }
+        dialog.info .dmsg.ok { color: #166534; }
+        dialog.info .btn:disabled { opacity: .6; cursor: wait; }
+        dialog.info .dprimary { background: var(--blue); border-color: var(--blue); color: #fff; }
+        dialog.info .dprimary:hover { background: var(--blue-dark); }
+        dialog.info .ddanger { background: #dc2626; border-color: #dc2626; color: #fff; }
+        dialog.info .ddanger:hover { background: #b91c1c; }
+
         /* ĐIỆN THOẠI */
         @media (max-width: 700px) {
             .header { padding: 0 8px 0 0; gap: 6px; }
@@ -310,12 +333,40 @@
     <dl id="infoList"></dl>
     <div class="foot"><button type="button" class="btn" id="infoClose">Đóng</button></div>
 </dialog>
+<dialog class="info" id="pwDlg">
+    <h3>Đổi mật khẩu</h3>
+    <form id="pwForm" autocomplete="off">
+        <div class="dfield"><label for="pwOld">Mật khẩu hiện tại</label><input type="password" id="pwOld" autocomplete="current-password"></div>
+        <div class="dfield"><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><input type="password" id="pwNew" autocomplete="new-password"></div>
+        <div class="dfield"><label for="pwNew2">Nhập lại mật khẩu mới</label><input type="password" id="pwNew2" autocomplete="new-password"></div>
+        <div class="dmsg" id="pwMsg"></div>
+        <div class="foot"><button type="button" class="btn" id="pwCancel">Đóng</button><button type="submit" class="btn dprimary" id="pwOk">Đổi mật khẩu</button></div>
+    </form>
+</dialog>
+<dialog class="info" id="delDlg">
+    <h3>Xóa tài khoản</h3>
+    <p class="dtext" id="delText"></p>
+    <label class="dcheck"><input type="checkbox" id="delData"><span>Xóa luôn dữ liệu riêng của tài khoản này (không thể khôi phục)</span></label>
+    <div class="dmsg" id="delMsg"></div>
+    <div class="foot"><button type="button" class="btn" id="delCancel">Hủy</button><button type="button" class="btn ddanger" id="delOk">Xóa tài khoản</button></div>
+</dialog>
+<dialog class="info" id="rsDlg">
+    <h3>Đặt lại mật khẩu</h3>
+    <p class="dtext" id="rsText"></p>
+    <div id="rsFields">
+        <div class="dfield"><label for="rsUser">Tên đăng nhập mới</label><input type="text" id="rsUser" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="dfield"><label for="rsPass">Mật khẩu mới (từ 6 ký tự)</label><input type="text" id="rsPass" autocomplete="off" spellcheck="false"></div>
+        <label class="dcheck"><input type="checkbox" id="rsMove" checked><span>Chuyển dữ liệu riêng sang tài khoản mới</span></label>
+    </div>
+    <div class="dmsg" id="rsMsg"></div>
+    <div class="foot"><button type="button" class="btn" id="rsCancel">Hủy</button><button type="button" class="btn dprimary" id="rsOk">Đặt lại</button></div>
+</dialog>
 <div id="container" style="display:none"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, set, get, onValue, runTransaction, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, sendPasswordResetEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential, deleteUser } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyAbdpohDAhs010Sqah31Wp6vynmVSwrRsY",
@@ -922,15 +973,45 @@ $('btnLogout').addEventListener('click', async () => {
     } catch (e) { done(); }
 });
 
-$('btnChangePw').addEventListener('click', async () => {
-    const oldPw = prompt('Nhập mật khẩu hiện tại:'); if (!oldPw) return;
-    const newPw = prompt('Nhập mật khẩu mới (tối thiểu 6 ký tự):'); if (!newPw) return;
+/* Thông báo lỗi riêng cho phần quản lý tài khoản (không đụng tới errMap dùng chung) */
+const errAccMap = {
+    'auth/email-already-in-use': 'Tên đăng nhập này đã tồn tại trong hệ thống (có thể là tài khoản đã xóa trước đây). Hãy chọn tên khác.',
+    'auth/invalid-email': 'Tên đăng nhập hoặc email không hợp lệ.',
+    'auth/requires-recent-login': 'Phiên đăng nhập đã cũ. Hãy đăng xuất, đăng nhập lại rồi thử lại.',
+    'auth/operation-not-allowed': 'Firebase chưa bật đăng nhập bằng Email/Mật khẩu (Authentication > Sign-in method).',
+    'auth/user-disabled': 'Tài khoản này đã bị vô hiệu hóa.',
+    'PERMISSION_DENIED': 'Không đủ quyền ghi dữ liệu. Hãy kiểm tra lại Rules của Realtime Database.'
+};
+const errAcc = e => errAccMap[e && e.code] || errText(e);
+function dMsg(id, t, ok) { const m = $(id); if (!m) return; m.textContent = t || ''; m.className = 'dmsg' + (ok ? ' ok' : ''); }
+
+/* Người dùng tự đổi mật khẩu */
+$('btnChangePw').addEventListener('click', () => {
+    $('pwForm').reset(); dMsg('pwMsg', ''); $('pwOk').disabled = false;
+    $('pwDlg').showModal(); $('pwOld').focus();
+});
+$('pwCancel').addEventListener('click', () => $('pwDlg').close());
+$('pwForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const oldPw = $('pwOld').value, newPw = $('pwNew').value, newPw2 = $('pwNew2').value;
+    if (!oldPw) return dMsg('pwMsg', 'Nhập mật khẩu hiện tại.');
+    if (newPw.length < 6) return dMsg('pwMsg', 'Mật khẩu mới phải từ 6 ký tự trở lên.');
+    if (newPw !== newPw2) return dMsg('pwMsg', 'Hai lần nhập mật khẩu mới không giống nhau.');
+    if (newPw === oldPw) return dMsg('pwMsg', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
+    const u = auth.currentUser;
+    if (!u) return dMsg('pwMsg', 'Phiên đăng nhập đã hết, hãy đăng nhập lại.');
+    $('pwOk').disabled = true; dMsg('pwMsg', 'Đang xử lý…', true);
     try {
-        const u = auth.currentUser;
         await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, oldPw));
         await updatePassword(u, newPw);
-        alert('Đã đổi mật khẩu.');
-    } catch (e) { alert(errText(e)); }
+        $('pwForm').reset();
+        dMsg('pwMsg', 'Đã đổi mật khẩu thành công.', true);
+        setTimeout(() => { if ($('pwDlg').open) $('pwDlg').close(); }, 1500);
+    } catch (e) {
+        const wrong = e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password');
+        dMsg('pwMsg', wrong ? 'Mật khẩu hiện tại không đúng.' : errAcc(e));
+    }
+    $('pwOk').disabled = false;
 });
 
 /* ===================== QUẢN TRỊ ===================== */
@@ -988,7 +1069,7 @@ async function renderAdmin() {
             <td><select data-f="role" ${self ? 'disabled' : ''}><option value="user" ${u.role !== 'admin' ? 'selected' : ''}>Người dùng</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Quản trị</option></select></td>
             <td><div class="appchips">${APPS.map(a => `<label class="chip" title="${esc(a.name)}"><input type="checkbox" data-app="${a.key}" ${u.role === 'admin' || (u.apps && u.apps[a.key]) ? 'checked' : ''} ${u.role === 'admin' ? 'disabled' : ''}> ${a.key.replace('app', 'App ')}</label>`).join('')}</div></td>
             <td><label class="chip"><input type="checkbox" data-f="active" ${u.active ? 'checked' : ''} ${self ? 'disabled' : ''}> Hoạt động</label></td>
-            <td><button class="small save" data-save="${esc(uid)}">Lưu</button></td>
+            <td><div class="rowact"><button class="small save" data-save="${esc(uid)}">Lưu</button>${self ? '' : `<button class="small ghost" data-reset="${esc(uid)}" title="Đặt lại mật khẩu">Đặt lại MK</button><button class="small danger" data-del="${esc(uid)}" title="Xóa tài khoản">Xóa</button>`}</div></td>
         </tr>`;
     }).join('');
 
@@ -1034,6 +1115,7 @@ async function renderAdmin() {
 
         <div class="card">
             ${cardTitle('users', `4. Danh sách tài khoản (${Object.keys(users).length})`)}
+            <div class="hint"><b>Đặt lại MK</b>: tài khoản dùng email thật sẽ nhận email đặt lại mật khẩu; tài khoản dùng tên đăng nhập sẽ được cấp tài khoản mới thay thế. <b>Xóa</b>: gỡ khỏi danh sách và chặn đăng nhập (không xóa được chính mình).</div>
             <div class="tbl-wrap"><table class="stack"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Được dùng</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5">Chưa có tài khoản.</td></tr>'}</tbody></table></div>
             <div class="msg" id="listMsg"></div>
         </div>`;
@@ -1046,6 +1128,8 @@ async function renderAdmin() {
         tr.querySelectorAll('input[data-app]').forEach(c => { c.disabled = isA; if (isA) c.checked = true; });
     });
     p.querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveUser(b.dataset.save, b.closest('tr')));
+    p.querySelectorAll('[data-reset]').forEach(b => b.onclick = () => openReset(b.dataset.reset));
+    p.querySelectorAll('[data-del]').forEach(b => b.onclick = () => openDelete(b.dataset.del));
 }
 
 async function saveModes() {
@@ -1075,25 +1159,146 @@ async function migrateData() {
     } catch (e) { msg.classList.add('err'); msg.textContent = errText(e); }
 }
 
+/* Kiểm tra tên đăng nhập trước khi gửi lên Firebase (trả về chuỗi lỗi, rỗng = hợp lệ) */
+function checkLogin(u) {
+    if (u.includes('@')) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u) ? '' : 'Email không hợp lệ.';
+    if (!/^[a-z0-9._-]+$/i.test(u) || /^\.|\.$|\.\./.test(u)) return 'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang; không có khoảng trắng.';
+    return '';
+}
+const loginOf = u => String((u && u.email) || '').replace(FAKE_DOMAIN, '');
+function setMsg(id, t, ok) { const m = $(id); if (!m) return; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = t; }
+
+/* Tạo tài khoản đăng nhập + hồ sơ. Nếu ghi hồ sơ lỗi thì xóa luôn tài khoản vừa tạo để không bị "mồ côi". Trả về uid mới. */
+async function provisionUser({ name, user, pass, role, apps, active }) {
+    const email = toEmail(user);
+    if (!secondary) secondary = initializeApp(firebaseConfig, 'secondary');
+    const sAuth = getAuth(secondary);
+    const cred = await createUserWithEmailAndPassword(sAuth, email, pass);
+    try {
+        await set(ref(db, 'users/' + cred.user.uid), { name, email, role, active: active !== false, apps });
+    } catch (e) {
+        try { await deleteUser(cred.user); } catch (e2) {}
+        throw e;
+    } finally {
+        try { await signOut(sAuth); } catch (e) {}
+    }
+    return cred.user.uid;
+}
+
 async function createUser() {
-    const msg = $('nuMsg'); msg.className = 'msg';
+    const msg = $('nuMsg'); msg.className = 'msg'; msg.textContent = '';
+    const fail = t => { msg.className = 'msg err'; msg.textContent = t; };
     const name = $('nuName').value.trim(), user = $('nuUser').value.trim(), pass = $('nuPass').value, role = $('nuRole').value;
-    if (!name || !user || pass.length < 6) { msg.classList.add('err'); msg.textContent = 'Nhập đủ họ tên, tên đăng nhập và mật khẩu (≥ 6 ký tự).'; return; }
+    if (!name || !user || !pass) return fail('Nhập đủ họ tên, tên đăng nhập và mật khẩu.');
+    const bad = checkLogin(user); if (bad) return fail(bad);
+    if (pass.length < 6) return fail('Mật khẩu phải từ 6 ký tự trở lên.');
+    const email = toEmail(user).toLowerCase();
+    if (Object.values(usersCache).some(u => String(u.email || '').toLowerCase() === email)) return fail('Tên đăng nhập này đã có trong danh sách.');
     const apps = {};
     $('nuApps').querySelectorAll('input[data-app]').forEach(c => { apps[c.dataset.app] = c.checked; });
-    const email = toEmail(user);
     $('nuBtn').disabled = true;
     try {
-        if (!secondary) secondary = initializeApp(firebaseConfig, 'secondary');
-        const sAuth = getAuth(secondary);
-        const cred = await createUserWithEmailAndPassword(sAuth, email, pass);
-        await signOut(sAuth);
-        await set(ref(db, 'users/' + cred.user.uid), { name, email, role, active: true, apps });
-        fillViewSelect();
-        renderAdmin();
-    } catch (e) { msg.classList.add('err'); msg.textContent = errText(e); }
-    $('nuBtn') && ($('nuBtn').disabled = false);
+        await provisionUser({ name, user, pass, role, apps, active: true });
+        await renderAdmin(); // vẽ lại danh sách (form được làm trống)
+        setMsg('nuMsg', 'Đã tạo tài khoản "' + user + '". Hãy gửi tên đăng nhập và mật khẩu cho người dùng.', true);
+    } catch (e) { fail(errAcc(e)); }
+    if ($('nuBtn')) $('nuBtn').disabled = false;
 }
+
+/* ----- Xóa tài khoản (admin) ----- */
+let delUid = null;
+function openDelete(uid) {
+    const u = usersCache[uid]; if (!u || uid === me.uid) return;
+    delUid = uid;
+    $('delText').innerHTML = 'Bạn sắp xóa tài khoản <b>' + esc(u.name || '') + '</b> (' + esc(loginOf(u)) + '). Người này sẽ không đăng nhập được nữa.';
+    $('delData').checked = false; dMsg('delMsg', ''); $('delOk').disabled = false;
+    $('delDlg').showModal();
+}
+$('delCancel').addEventListener('click', () => $('delDlg').close());
+$('delOk').addEventListener('click', async () => {
+    const uid = delUid, u = usersCache[uid];
+    if (!uid || !u || uid === me.uid) return;
+    $('delOk').disabled = true;
+    let note = '';
+    try {
+        await set(ref(db, 'users/' + uid), null); // xóa hồ sơ trước: từ lúc này người đó không vào được nữa
+    } catch (e) { dMsg('delMsg', errAcc(e)); $('delOk').disabled = false; return; }
+    if ($('delData').checked) {
+        try { await set(ref(db, 'thads_user/' + uid), null); }
+        catch (e) { note = ' Lưu ý: chưa xóa được dữ liệu riêng (' + errAcc(e) + ').'; }
+    }
+    try { if (viewUid === uid) await backToMine(); } catch (e) {}
+    $('delDlg').close();
+    await renderAdmin();
+    setMsg('listMsg', 'Đã xóa tài khoản "' + (u.name || loginOf(u)) + '".' + note, !note);
+});
+
+/* ----- Đặt lại mật khẩu (admin) ----- */
+let rsUid = null, rsReal = false;
+function randPass(n) {
+    const cs = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', a = new Uint32Array(n || 8);
+    crypto.getRandomValues(a);
+    return Array.from(a, x => cs[x % cs.length]).join('');
+}
+function nextName(old) { // nguyenvana -> nguyenvana2, a2 -> a3
+    const m = String(old).match(/^(.*?)(\d*)$/);
+    return m[1] + ((parseInt(m[2] || '1', 10) || 1) + 1);
+}
+function openReset(uid) {
+    const u = usersCache[uid]; if (!u || uid === me.uid) return;
+    rsUid = uid;
+    const email = String(u.email || '');
+    rsReal = !!email && !email.endsWith(FAKE_DOMAIN);
+    dMsg('rsMsg', ''); $('rsOk').disabled = false;
+    $('rsFields').hidden = rsReal;
+    if (rsReal) {
+        $('rsText').innerHTML = 'Gửi email đặt lại mật khẩu tới <b>' + esc(email) + '</b>? Người dùng mở email, bấm liên kết và tự đặt mật khẩu mới.';
+        $('rsOk').textContent = 'Gửi email';
+    } else {
+        $('rsText').innerHTML = 'Tài khoản <b>' + esc(u.name || '') + '</b> (' + esc(loginOf(u)) + ') đăng nhập bằng tên đăng nhập, không có email thật. Trình duyệt không thể tự đổi mật khẩu của người khác (giới hạn của Firebase), nên hệ thống <b>cấp tài khoản mới thay thế</b>: giữ nguyên họ tên, quyền dùng app, rồi xóa tài khoản cũ. Hãy gửi tên đăng nhập và mật khẩu mới cho người dùng.';
+        $('rsUser').value = nextName(loginOf(u)); $('rsPass').value = randPass(8); $('rsMove').checked = true;
+        $('rsOk').textContent = 'Cấp tài khoản mới';
+    }
+    $('rsDlg').showModal();
+}
+$('rsCancel').addEventListener('click', () => $('rsDlg').close());
+$('rsOk').addEventListener('click', async () => {
+    const uid = rsUid, old = usersCache[uid];
+    if (!uid || !old || uid === me.uid) return;
+    $('rsOk').disabled = true;
+    if (rsReal) {
+        try {
+            await sendPasswordResetEmail(auth, old.email);
+            $('rsDlg').close();
+            setMsg('listMsg', 'Đã gửi email đặt lại mật khẩu tới ' + old.email + '.', true);
+        } catch (e) { dMsg('rsMsg', errAcc(e)); }
+        $('rsOk').disabled = false; return;
+    }
+    const user = $('rsUser').value.trim(), pass = $('rsPass').value;
+    const bad = checkLogin(user) || (pass.length < 6 ? 'Mật khẩu phải từ 6 ký tự trở lên.' : '');
+    if (bad) { dMsg('rsMsg', bad); $('rsOk').disabled = false; return; }
+    const email = toEmail(user).toLowerCase();
+    if (Object.values(usersCache).some(u => String(u.email || '').toLowerCase() === email)) { dMsg('rsMsg', 'Tên đăng nhập này đã có trong danh sách, hãy chọn tên khác.'); $('rsOk').disabled = false; return; }
+    try {
+        let priv = null;
+        if ($('rsMove').checked) { const s = await get(ref(db, 'thads_user/' + uid)); if (s.exists()) priv = s.val(); }
+        const newUid = await provisionUser({ name: old.name || '', user, pass, role: old.role === 'admin' ? 'admin' : 'user', apps: old.apps || {}, active: old.active === true });
+        if (priv !== null) {
+            try { await set(ref(db, 'thads_user/' + newUid), priv); }
+            catch (e) {
+                dMsg('rsMsg', 'Đã tạo tài khoản mới "' + user + '" nhưng chưa chuyển được dữ liệu riêng (' + errAcc(e) + '). Tài khoản cũ vẫn còn nguyên.');
+                $('rsOk').disabled = false; renderAdmin(); return;
+            }
+        }
+        await set(ref(db, 'users/' + uid), null);          // chỉ xóa bản cũ khi bản mới đã sẵn sàng
+        if (priv !== null) { try { await set(ref(db, 'thads_user/' + uid), null); } catch (e) {} }
+        try { if (viewUid === uid) await backToMine(); } catch (e) {}
+        $('rsDlg').close();
+        await renderAdmin();
+        setMsg('listMsg', 'Đã cấp tài khoản mới cho "' + (old.name || user) + '": tên đăng nhập ' + user + ' / mật khẩu ' + pass + '. Hãy gửi cho người dùng và nhắc họ đổi mật khẩu sau khi đăng nhập.', true);
+    } catch (e) { dMsg('rsMsg', errAcc(e)); }
+    $('rsOk').disabled = false;
+});
 
 async function saveUser(uid, tr) {
     const msg = $('listMsg'); msg.className = 'msg';
