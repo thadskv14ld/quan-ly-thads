@@ -83,6 +83,11 @@ body.prec .mb{padding:0!important}body.prec .dg{grid-template-columns:1fr 1fr}bo
 #modal .dg{column-gap:20px}#modal .df{padding:5px 0;font-size:12.5px;line-height:1.4}#modal .df label{font-size:10px;margin-bottom:1px}#modal .df p{margin:0}#modal .ib button{width:21px;height:21px}#modal .ib svg{width:12px;height:12px}#modal .nd0{font-size:10.5px}
 #modal h3{font-size:13px;margin:8px 0 6px}#modal h3 small{font-size:11px}#modal table.raw{font-size:10.5px;line-height:1.3}#modal table.raw th,#modal table.raw td{padding:3px 4px;min-width:0;font-size:10.5px}
 #modal .bar{padding:7px 20px}#modal .bar .btn{width:28px;height:28px}#modal .bar svg{width:14px;height:14px}}
+@media screen{main{max-width:none!important;padding-left:14px!important;padding-right:14px!important}#hm{right:28px}
+#tbl{min-width:900px}#tbl th[data-k=ghichu]{width:110px}
+@media(min-width:1700px){#tbl td,#tbl b{font-size:15px}#tbl .sm,#tbl .ngay{font-size:13.5px}#tbl th{font-size:12.5px}#tbl th[data-k=qdSo]{width:170px}#tbl th[data-k=baSo]{width:160px}#tbl th[data-k=chv]{width:150px}#tbl th[data-k=result]{width:150px}#tbl th[data-k=ghichu]{width:180px}}
+@media(max-width:1200px){#tbl td,#tbl b{font-size:12px}#tbl .sm,#tbl .ngay{font-size:11px}#tbl th{font-size:10.5px}#tbl th,#tbl td{padding:5px 3px}#tbl th[data-k=idx]{width:38px}#tbl th[data-k=qdSo]{width:120px}#tbl td.so>div:first-child{font-size:11.5px}#tbl th[data-k=baSo]{width:100px}#tbl th[data-k=chv]{width:76px}#tbl th[data-k=result]{width:108px}#tbl .kqt{font-size:11.5px;white-space:nowrap;letter-spacing:-.3px}#tbl th[data-k=ghichu]{width:76px}#tbl th.act{width:70px}#tbl td.act .btn{width:25px;height:25px;margin:0 1px}}
+@media(max-width:800px),(max-height:620px){#p-search:not([hidden]){height:auto;min-height:0;display:block}#p-search .sc{overflow:auto;max-height:80vh}#ft{position:static}.hero #q{width:100%}}}
 </style></head><body>
 <div class="top"><button class="btn" data-act="menu">☰</button> &nbsp;Tra cứu hồ sơ THA lưu trữ</div>
 <aside id="side"><h1>HỆ THỐNG TRA CỨU HỒ SƠ THI HÀNH ÁN LƯU TRỮ</h1><nav id="nav"></nav></aside>
@@ -90,7 +95,7 @@ body.prec .mb{padding:0!important}body.prec .dg{grid-template-columns:1fr 1fr}bo
 <main>
 <section class="page" id="p-search" hidden><div class="panel hero"><div class=hh><div><b>TRA CỨU HỒ SƠ LƯU TRỮ</b><small>PHÒNG THADS KHU VỰC 14 - LÂM ĐỒNG</small></div></div><input id="q" placeholder="Số QĐ, bản án, tên đương sự…" autocomplete="off">
 <div class="filters"><button class="btn" data-act="adv">⚙ Tìm kiếm nâng cao ▾</button><button class="btn" data-act="clear">Xóa bộ lọc / làm mới</button></div><div class="filters" id="adv" hidden><label>Chấp hành viên thụ lý<select id="f-chv"></select></label><label>Kết quả thi hành án<select id="f-res"></select></label><label>Năm quyết định THA<select id="f-qdy"></select></label><label>Nghĩa vụ thi hành<input id="f-nv" placeholder="Tìm nghĩa vụ hoặc số tiền…"></label><label>Năm lưu trữ<select id="f-year"></select></label><label>Tháng lưu trữ<select id="f-month"></select></label></div></div>
-<div class="panel"><div class="filters nop"><span id="total"></span><span style="flex:1"></span><div class="cm"><button class="btn">Cột ▾</button><div id="colmenu"></div></div><select id="size"><option>10</option><option selected>20</option><option>50</option><option>100</option></select><select id="exportmenu"><option value="">⬇ Xuất Excel…</option><option value="res_all">Kết quả tìm kiếm</option><option value="chv">Theo chấp hành viên đang lọc</option><option value="year">Theo năm đang lọc</option><option value="res">Theo kết quả đang lọc</option></select><button class="btn" data-act="printlist">🖶 In danh sách</button></div>
+<div class="panel"><div class="filters nop"><span id="total"></span><span style="flex:1"></span><div class="cm"><button class="btn">Cột ▾</button><div id="colmenu"></div></div><select id="size"><option selected>15</option><option>30</option><option>50</option><option>100</option></select><select id="exportmenu"><option value="">⬇ Xuất Excel…</option><option value="res_all">Kết quả tìm kiếm</option><option value="chv">Theo chấp hành viên đang lọc</option><option value="year">Theo năm đang lọc</option><option value="res">Theo kết quả đang lọc</option></select><button class="btn" data-act="printlist">🖶 In danh sách</button></div>
 <div class="sc"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><div id="pg" style="margin-top:10px;text-align:center"></div></div></section>
 <section class="page" id="p-import" hidden><h2>Nhập dữ liệu Excel</h2><div class="panel"><label class="drop" id="drop" style="display:block"><b>Kéo thả file Excel vào đây hoặc nhấn để chọn</b><br><span class="mut">Hỗ trợ .xlsx, .xls — nhiều file cùng lúc. Dữ liệu chỉ xử lý trên máy này, không gửi đi đâu.</span><input type="file" id="file" accept=".xlsx,.xls" multiple hidden></label><div id="prog" hidden><div></div><span id="progt"></span></div></div><div class="panel" id="preview" hidden><div id="pv"></div></div></section>
 <section class="page" id="p-store" hidden><h2>Quản lý kho dữ liệu</h2><div class="panel"><p class="nop"><button class="btn" data-act="xall">⬇ Xuất toàn bộ kho ra Excel</button> <button class="btn danger" data-act="wipe">Xóa toàn bộ kho</button></p><div class="sc"><table class="tb"><thead><tr><th>File Excel</th><th>Sheet</th><th>Số hồ sơ</th><th></th></tr></thead><tbody id="storebody"></tbody></table></div></div></section>
@@ -168,7 +173,7 @@ function parseWB(wb,fname){const now=new Date().toISOString();return wb.SheetNam
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=i=>i?i.split('-').reverse().join('/'):'';
-let DB,ALL=[],VIEW=[],PEND=null;const S={q:'',year:'',month:'',chv:'',result:'',file:'',flag:'',sort:'idx',dir:1,page:1,size:20};
+let DB,ALL=[],VIEW=[],PEND=null;const S={q:'',year:'',month:'',chv:'',result:'',file:'',flag:'',sort:'idx',dir:1,page:1,size:15};
 let T=(st,mode,fn)=>new Promise((res,rej)=>{const t=DB.transaction(st,mode);const o=fn(t);t.oncomplete=()=>res(o&&o.result);t.onerror=t.onabort=()=>rej(t.error)});
 let load=async()=>{ALL=await T('records','readonly',t=>t.objectStore('records').getAll());ALL.sort((a,b)=>a.id-b.id)};
 const toast=(m,err)=>{const d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),err?7000:3500)};
@@ -194,6 +199,9 @@ function rStats(){const fy=$('#s-y'),fc=$('#s-c');const y=fy.value,c=fc.value;fy
 const COLS=[['idx','STT'],['qdSo','Số QĐ THA'],['baSo','Số bản án, QĐ'],['nptName','Người phải THA'],['ndName','Người được THA'],['chv','Chấp hành viên'],['result','Kết quả'],['ghichu','Ghi chú']];
 /* Tháng/năm kết quả = tháng đưa vào lưu trữ; số nhập tay (nếu có) được ưu tiên */
 function kqThang(r){if(r.result==='Khác')return'';if(r.kqNhap)return r.kqNhap.split('-').reverse().join('/');
+  const i=(r.headers||[]).findIndex(h=>/luu tru/.test(N(h))),tx=String(r.archRaw||(i>=0?r.raw[i]:'')||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+  const g=tx.match(/^(?:(?:tháng|thang|t)\.?\s*)?((?:1[0-2]|0?[1-9])(?:\s*[,+&;\-]\s*(?:(?:tháng|thang|t)\.?\s*)?(?:1[0-2]|0?[1-9]))*)\s*(?:[\/.]|năm)\s*((?:19|20)\d{2})\.?$/);
+  if(g){const sep=(g[1].match(/[,+&;\-]/)||[','])[0];return g[1].match(/\d+/g).map(x=>x.padStart(2,'0')).join(sep)+'/'+g[2]}
   const y=r.archDate?r.archDate.slice(0,4):r.year,m=r.archDate?r.archDate.slice(5,7):r.month;return y&&m?String(m).padStart(2,'0')+'/'+y:''}
 /* Tách từng đương sự từ ô gốc; dòng không chắc là tên mới thì giữ làm thông tin của người phía trên */
 function people(raw,name,addr){const HON=/^(\d+\s*[.)\/]\s*|[-+•]\s*)?(vợ chồng|ông|bà|anh|chị|công ty|cty|ngân hàng|doanh nghiệp|hợp tác xã|chi cục|cục)(?=\s)/i;
@@ -412,7 +420,7 @@ const nvKey=r=>{const t=[r.dupKey,r.file,r.sheet,r.row,r.row?'':r.imported].join
 const saveM=()=>T('meta','readwrite',t=>{t.objectStore('meta').put(M)});
 const queue=f=>busy=busy.then(f).catch(e=>{console.error(e);toast('Lỗi đồng bộ: '+e.message,1)});
 const T0=T,load0=load;
-const overlay=()=>ALL.forEach(r=>{const v=NVC[nvKey(r)];if(!v)return;let ch=false;['nv','tien'].forEach(k=>{if(v[k]!==undefined){r[k]=v[k];ch=true}});if(ch)r.hay+=' | '+N([r.nv,r.tien].join(' | '))});
+const overlay=()=>ALL.forEach(r=>{if(r._o){[r.nv,r.tien,r.hay]=r._o;delete r._o}const v=NVC[nvKey(r)];if(!v)return;r._o=[r.nv,r.tien,r.hay];let ch=false;['nv','tien'].forEach(k=>{if(v[k]!==undefined){r[k]=v[k];ch=true}});if(ch)r.hay+=' | '+N([r.nv,r.tien].join(' | '))});
 load=async()=>{await load0();overlay()};
 const redraw=async()=>{await load();CMA=null;if(!$('#p-search').hidden)runSearch()};
 async function pull(){const snap=await get(query(R('data'),orderByChild('u'),startAt(M.last+1))),list=[];snap.forEach(c=>{list.push([c.key,c.val()])});if(!list.length)return;
@@ -420,7 +428,7 @@ async function pull(){const snap=await get(query(R('data'),orderByChild('u'),sta
   await saveM();await redraw()}
 /* Quản trị: đẩy mọi thay đổi (nhập Excel, sửa, xóa, khôi phục) lên mạng */
 async function push(){if(!admin)return;dirty=true;const all=await T0('records','readonly',t=>t.objectStore('records').getAll()),seen={},ch=[];
-  for(const r of all){const c={...r};delete c._i;const j=JSON.stringify(c),h=hash(j);seen[r.id]=1;if(M.h[r.id]!==h)ch.push([r.id,{j,u:serverTimestamp()},h])}
+  for(const r of all){const c={...r};delete c._i;delete c._o;const j=JSON.stringify(c),h=hash(j);seen[r.id]=1;if(M.h[r.id]!==h)ch.push([r.id,{j,u:serverTimestamp()},h])}
   Object.keys(M.h).forEach(id=>{if(!seen[id])ch.push([id,{del:true,u:serverTimestamp()},null])});if(!ch.length){dirty=false;return}
   for(let i=0;i<ch.length;i+=400){const part=ch.slice(i,i+400),up={};part.forEach(([id,v])=>up['data/'+id]=v);gate.hidden=true;toast(`Đang lưu lên mạng ${Math.min(i+400,ch.length)}/${ch.length}…`);
     await update(ref(db,'luutru'),up);part.forEach(([id,,h])=>{if(h)M.h[id]=h;else delete M.h[id]});await saveM()}
@@ -442,8 +450,10 @@ onAuthStateChanged(getAuth(app),async u=>{offs.forEach(f=>f());offs=[];
     me=u.uid;admin=p.role==='admin';document.body.classList.toggle('viewer',!admin);
     const old=(await T0('meta','readonly',t=>t.objectStore('meta').get('cloud')));
     if(old&&old.uid===u.uid)M=old;else{await wipe();M.uid=u.uid;await saveM()}
-    say('Đang tải dữ liệu từ mạng…');await pull();await redraw();gate.hidden=true;if(admin)queue(push);
-    offs.push(onValue(R('ver'),()=>queue(pull)),onValue(R('nv'),s=>{NVC=s.val()||{};queue(redraw)}));
+    if(M.last){if(ALL.length){overlay();runSearch()}else await redraw();gate.hidden=true}
+    else{say('Lần đầu trên máy này: đang tải dữ liệu từ mạng, vui lòng chờ…')}
+    queue(async()=>{await pull();if(!ALL.length)await redraw();gate.hidden=true});if(admin)setTimeout(()=>queue(push),3000);
+    offs.push(onValue(R('ver'),()=>queue(pull)),onValue(R('nv'),s=>{NVC=s.val()||{};overlay();if(!$('#p-search').hidden)runSearch()}));
   }catch(e){say('Không tải được dữ liệu: '+e.message)}});
 </script>
 </body></html>
