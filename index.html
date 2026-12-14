@@ -211,6 +211,22 @@
             .adm table.stack td { border: 0; padding: 5px 12px; }
         }
         @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    
+        /* Thanh tab kiểu mới (chỉ đổi giao diện) */
+        .header { padding-top: 7px; padding-bottom: 7px; }
+        .tabs { gap: 6px; align-items: center; padding: 3px 6px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
+        .tab { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 9px; border: 1px solid transparent; border-radius: 9px; color: #334155; }
+        .tab:hover { background: #fff; border-color: var(--line); }
+        .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 4px 10px rgba(37,99,235,.3); }
+        .tab:focus-visible { outline-offset: 1px; }
+        .tic { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: #2563eb; color: #fff; }
+        .tic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .tab[data-key="app2"] .tic { background: #f08a24; }
+        .tab[data-key="app3"] .tic { background: #16a36a; }
+        .tab[data-key="app4"] .tic { background: #1e3a6e; }
+        .tab[data-key="app5"] .tic { background: #dc2f45; }
+        .tab.active .tic { background: #fff; color: #2563eb; }
+        @media (max-width: 1150px) { .tabs { gap: 2px; padding: 2px; } .tab { padding: 0 9px 0 6px; gap: 6px; font-size: 12px; } .tic { width: 22px; height: 22px; } .tic svg { width: 15px; height: 15px; } }
     </style>
 </head>
 <body>
@@ -312,9 +328,18 @@ const firebaseConfig = {
 };
 
 /* Muốn thêm app mới: thêm 1 dòng vào danh sách này */
+/* Biểu tượng trên thanh tab */
+const TAB_ICONS = {
+    app1: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+    app2: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    app3: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    app4: '<path d="M12 4v16M7 20h10M4 7h16M6 7l-3 7h6zM18 7l-3 7h6z"/>',
+    app5: '<path d="m14 4 6 6M11 7l6 6M17 7l-7 7M12.5 11.5 4 20M13 21h8"/>',
+    app6: '<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>',
+};
 const APPS = [
     { key: 'app1', name: '1. CHUYỂN KHOẢN', src: 'app1.html' },
-    { key: 'app2', name: '2. BƯU ĐIỆN',     src: 'app2.html' },
+    { key: 'app2', name: '2. GỬI BƯU ĐIỆN', src: 'app2.html' },
     { key: 'app3', name: '3. ĐỀ NGHỊ CHI',  src: 'app3.html' },
     { key: 'app4', name: '4. TRA CỨU LUẬT', src: 'app-tra-cuu-van-ban-luat-v7.html' },
     { key: 'app5', name: '5. BÁN ĐẤU GIÁ',  src: 'app5.html' },
@@ -432,7 +457,9 @@ async function startSession(pModes) {
     tabs.innerHTML = ''; cont.innerHTML = '';
     allowed.forEach(a => {
         const b = document.createElement('button');
-        b.className = 'tab'; b.dataset.key = a.key; b.textContent = a.name;
+        b.className = 'tab'; b.dataset.key = a.key;
+        b.innerHTML = '<span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (TAB_ICONS[a.key] || '') + '</svg></span><span></span>';
+        b.lastChild.textContent = a.name;
         b.onclick = () => switchApp(a.key);
         tabs.appendChild(b);
     });
