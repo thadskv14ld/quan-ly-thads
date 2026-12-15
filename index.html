@@ -567,7 +567,7 @@ async function loadWorkspace(clearAll) {
     const cont = $('container');
     allowed.forEach(a => {
         const f = document.createElement('iframe');
-        f.id = 'f_' + a.key; f.src = a.src;
+        f.id = 'f_' + a.key; if (a.key === 'app6') f.dataset.src = a.src; else f.src = a.src; /* app 6 nặng: chỉ tải khi mở tab */
         f.addEventListener('load', () => { loaded[a.key] = true; if (MONTHLY[a.key]) mStart(a.key); else if (RECORDS[a.key]) { /* App 5 đã bắt đầu tải dữ liệu từ trước, không chờ trang con tải xong */ } else sendToApp(a.key); });
         cont.appendChild(f);
         frames[a.key] = f;
@@ -576,6 +576,7 @@ async function loadWorkspace(clearAll) {
     allowed.forEach(a => {
         if (RECORDS[a.key]) { delete RS[a.key]; rStart(a.key); return; } // App 5: tải dữ liệu ngay, song song với việc tải trang con
         if (MONTHLY[a.key]) return; // App 2, 3 lưu theo tháng, xử lý riêng
+        if (a.key === 'app6') return; // App 6 tự đọc dữ liệu của mình
         const un = onValue(ref(db, pathFor(a.key)), snap => {
             const v = snap.val();
             if (v) { lastData[a.key] = v; sendToApp(a.key); }
@@ -604,6 +605,7 @@ window.switchApp = function (key) {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.key === key));
     const on = document.querySelector('.tab.active');
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (frames[key] && frames[key].dataset.src && !frames[key].getAttribute('src')) frames[key].src = frames[key].dataset.src;
     Object.keys(frames).forEach(k => frames[k].classList.toggle('active', k === key));
     const ap = $('adminPanel');
     if (ap) { ap.classList.toggle('active', key === 'admin'); if (key === 'admin') renderAdmin(); }
