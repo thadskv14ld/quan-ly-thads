@@ -96,10 +96,10 @@
         }
         /* Màn hình lớn: phóng nhẹ phần giao diện chính (không áp dụng cho cửa sổ QR và bản in) */
         @media (min-width: 1700px) {
-            body > header, body > main, body > footer { zoom: 1.1; }
+            body > header, body > main, body > footer { zoom: 1; }
         }
         @media (min-width: 2200px) {
-            body > header, body > main, body > footer { zoom: 1.3; }
+            body > header, body > main, body > footer { zoom: 1.15; }
         }
         @media print {
             body > header, body > main, body > footer { zoom: 1 !important; }
@@ -149,6 +149,81 @@
             body > header.text-white h1 { font-size: 0.85rem; text-align: left; }
             body > header.text-white p { font-size: 0.65rem; text-align: left; }
             body > main > section.bg-white { padding: 14px; }
+        }
+
+        /* =========================================
+           GIAO DIỆN MỚI (xanh lá) - chỉ đổi kiểu hiển thị, không đổi cấu trúc/logic
+           ========================================= */
+        @media screen {
+            body { background: #f3f6f5 !important; }
+            body > header.text-white { background: linear-gradient(100deg, #0a6a4d 0%, #075a44 100%) !important; box-shadow: none; }
+            body > header.text-white > div.mx-auto { justify-content: flex-start; padding-top: 14px; padding-bottom: 14px; }
+            body > header.text-white > div > div { text-align: left; }
+            body > header.text-white h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: .2px; }
+            body > header.text-white p { color: #d1fae5 !important; font-weight: 500; letter-spacing: .3px; }
+
+            /* Khung thông tin: cột trái nhập liệu, cột phải nút lưu */
+            body > main > section.bg-white { border-radius: 12px; border: 1px solid #dfe7e4; box-shadow: 0 1px 2px rgba(15,60,45,.05); }
+            body > main > section.bg-white:first-of-type { padding: 0; overflow: hidden; }
+            body > main > section.bg-white:first-of-type > div.border-b { margin: 0; padding: 10px 22px; }
+            body > main > section.bg-white:first-of-type h2 { font-size: 14px; }
+            #mainForm label.block, #mainForm label.text-sm { font-size: 12.5px; margin-bottom: 4px; }
+            #mainForm p.text-xs { font-size: 11px; margin-top: 3px; }
+            body > main > section.bg-white:first-of-type div.w-10 { background: transparent !important; color: #475569 !important; }
+            #mainForm { display: grid; grid-template-columns: minmax(0, 1fr) 260px; margin: 0; }
+            #mainForm > * + * { margin-top: 0; }
+            #mainForm > div.grid { grid-column: 1; grid-row: 1; padding: 14px 22px 2px; gap: 12px; }
+            #mainForm > div:nth-of-type(2) { grid-column: 1; grid-row: 2; padding: 8px 22px 14px; }
+            #mainForm > div:nth-of-type(3) { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; padding: 20px; background: #f1f5f3; border-left: 1px solid #e2e9e6; }
+            #mainForm label:not([for])::before, #mainForm label[for]::before { font-family: "Font Awesome 6 Free"; font-weight: 900; margin-right: 9px; color: #64748b; font-size: 13px; }
+            #mainForm label:not([for])::before { content: "\f09d"; }
+            #mainForm label[for="amount"]::before { content: "\f51e"; }
+            #mainForm label[for="memo"]::before { content: "\f5ac"; }
+            #mainForm label:not([for])::after, #mainForm label[for="amount"]::after { content: " *"; color: #dc2626; }
+            #mainForm input#accountNumber { background: #e6eeea !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10l9-6 9 6zM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: 16px center !important; color: #0f172a !important; border: 1px solid #cdd8d3; padding-left: 50px !important; font-weight: 700; letter-spacing: .4px; box-shadow: none; height: 36px !important; font-size: 14px !important; border-radius: 8px !important; background-position: 14px center !important; background-size: 18px !important; }
+            #mainForm input#accountNumber + div { color: #64748b !important; }
+            #mainForm input#amount { background: #eef3f1; border-color: #cdd8d3; padding-right: 64px; color: #b91c1c; height: 36px !important; font-size: 14px !important; border-radius: 8px !important; }
+            #mainForm input#amount + div { background: #dde7e3; color: #475569; border-left: 1px solid #cdd8d3; border-radius: 0 8px 8px 0; padding: 0 12px; font-size: 12px; }
+            #mainForm textarea#memo { background: #eef3f1; border-color: #cdd8d3; min-height: 36px; height: 36px; padding: 7px 12px; font-size: 14px !important; border-radius: 8px !important; }
+            #mainForm input:focus, #mainForm textarea:focus { background: #fff; border-color: #0f9f6e; box-shadow: 0 0 0 3px rgba(15,159,110,.15); outline: none; }
+            #mainForm #progressBar { display: none; }
+            #mainForm #progressBar + * { margin-top: 0; }
+            #mainForm textarea#memo + div { display: none; }
+            #mainForm button#btnSubmit { width: 100%; height: 60px !important; padding: 0 18px; justify-content: flex-start; gap: 12px; text-align: left; line-height: 1.3; background: linear-gradient(135deg, #12a57a, #0b8a64) !important; border-radius: 10px !important; box-shadow: 0 6px 14px rgba(11,138,100,.25); font-size: 12px !important; font-weight: 800; letter-spacing: .3px; }
+            #mainForm button#btnSubmit > i { font-size: 24px; }
+            #mainForm button#btnSubmit > i.fa-floppy-disk::before { content: "\f029"; }
+            #mainForm button#btnSubmit > span { flex: 1; }
+            #mainForm button#btnSubmit::after { content: "\f054"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 15px; }
+            #mainForm #words { font-size: 12px; margin-top: 3px; }
+
+            /* Danh sách */
+            body > main > section.bg-white:last-child { counter-reset: bg; padding-bottom: 8px; }
+            #historyBody tr { counter-increment: bg; }
+            body > main > section.bg-white:last-child::after { content: "Tổng: " counter(bg) " bản ghi"; display: block; margin-top: 12px; padding: 10px 6px 4px; font-size: 13px; color: #64748b; }
+            body > main section div.overflow-x-auto { border-color: #dfe7e4; border-radius: 10px; }
+            body > main table thead tr { background: #e8efec !important; color: #475569 !important; }
+            body > main table thead th { font-size: 12px; letter-spacing: .4px; }
+            #historyBody tr:hover { background: #f8fbfa; }
+            #historyBody td:nth-child(2) { font-size: 14px; font-weight: 700; color: #1f2937; line-height: 1.35; }
+            #historyBody td:nth-child(2) span { font-size: 12px; font-weight: 400; color: #6b7280 !important; }
+            #historyBody span.italic { color: #6b7280 !important; font-weight: 400 !important; }
+            #historyBody td:nth-child(3) span.font-bold { color: #b91c1c; }
+            #historyBody td:nth-child(4) span { font-size: 13.5px; }
+            #historyBody button[title] { width: 36px !important; height: 34px !important; border-radius: 8px !important; background: #fff !important; border: 1.5px solid currentColor; box-shadow: none !important; }
+            #historyBody button[title="Mã QR"] { color: #0f9f6e; }
+            #historyBody button[title="Sửa"] { color: #f59e0b; }
+            #historyBody button[title="Xóa"] { color: #ef4444; }
+            #historyBody button[title]:hover { background: #f8fafc !important; }
+            #historyBody button[title] i { font-size: 13px !important; }
+            input#search { background: #eef3f1; border-color: #dfe7e4; }
+
+            body > footer.bg-white { background: transparent; border-top: 1px solid #e2e9e6; }
+            body > footer.bg-white p { color: #64748b; }
+            body > footer.bg-white p.font-semibold { color: #475569; }
+        }
+        @media screen and (max-width: 900px) {
+            #mainForm { grid-template-columns: 1fr; }
+            #mainForm > div:nth-of-type(3) { grid-column: 1; grid-row: 3; border-left: 0; border-top: 1px solid #e2e9e6; }
         }
     </style>
 </head>
@@ -224,7 +299,7 @@
                     <button type="submit" id="btnSubmit"
                         class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-semibold rounded-xl shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-floppy-disk"></i>
-                        <span id="btnSubmitText">LƯU DANH SÁCH VÀ XUẤT MÀN HÌNH</span>
+                        <span id="btnSubmitText">LƯU DANH SÁCH VÀ XUẤT MÃ QR</span>
                     </button>
                 </div>
             </form>
@@ -839,7 +914,7 @@
     function resetAll() {
         document.getElementById('mainForm').reset();
         document.getElementById('editId').value = "";
-        document.getElementById('btnSubmitText').innerText = "LƯU DANH SÁCH VÀ XUẤT MÀN HÌNH";
+        document.getElementById('btnSubmitText').innerText = "LƯU DANH SÁCH VÀ XUẤT MÃ QR";
         const badge = document.getElementById('formModeBadge');
         badge.textContent = 'Tạo mới';
         badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700';
