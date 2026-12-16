@@ -86,7 +86,9 @@
         #adminPanel.active { display: block; }
 
         /* LOGIN - giao diện đơn giản, nhẹ (không dùng ảnh nền) */
-        #loginScreen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 15% 10%, #ffedd5 0, transparent 45%), radial-gradient(circle at 85% 90%, #fef3c7 0, transparent 45%), #fbf7f2; display: flex; padding: 16px; overflow: auto; }
+        #loginScreen { display: none; position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at 15% 10%, #ffedd5 0, transparent 45%), radial-gradient(circle at 85% 90%, #fef3c7 0, transparent 45%), #fbf7f2; padding: 16px; overflow: auto; }
+        #bootMsg { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; background: #f8fafc; color: #475569; font-size: 14px; font-weight: 600; }
+        body.ready #bootMsg { display: none; }
         .login-card { background: #fff; width: 100%; max-width: 400px; border: 1px solid #e3e9f5; border-radius: 18px; padding: 32px 30px 24px; box-shadow: 0 1px 2px rgba(30,64,175,.06), 0 24px 56px -12px rgba(30,64,175,.22); margin: auto; color: var(--ink); }
         .login-card img { display: block; width: 64px; height: 64px; object-fit: contain; margin: 0 auto 14px; }
         .login-card h1 { margin: 0; text-align: center; font-size: 21px; line-height: 1.3; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .3px; }
@@ -247,6 +249,7 @@
 </head>
 <body>
 
+<div id="bootMsg">Đang mở hệ thống…</div><script>setTimeout(function(){if(!document.body.classList.contains("ready")){document.body.classList.add("ready");document.getElementById("loginScreen").style.display="flex"}},12000)</script>
 <!-- MÀN HÌNH ĐĂNG NHẬP -->
 <div id="loginScreen">
     <form class="login-card" id="loginForm" autocomplete="on">
@@ -447,11 +450,13 @@ $('lgForgot').addEventListener('click', async () => {
     catch (e) { $('lgErr').style.color = '#dc2626'; $('lgErr').textContent = errText(e); }
 });
 
+setTimeout(() => { if (!document.body.classList.contains('ready')) showLogin(); }, 10000); // phòng khi mạng treo
 onAuthStateChanged(auth, async user => {
     if (!user) { showLogin(); return; }
     const pModes = get(ref(db, 'config/appModes')).then(s => s.val(), () => null); // đọc song song với hồ sơ tài khoản cho nhanh
     try {
-        const p = (await get(ref(db, 'users/' + user.uid))).val();
+        let p;
+        for (let i = 0; ; i++) { try { p = (await get(ref(db, 'users/' + user.uid))).val(); break; } catch (e) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 1200)); } }
         if (!p || p.active !== true) {
             await signOut(auth);
             $('lgErr').style.color = '#dc2626';
@@ -461,12 +466,14 @@ onAuthStateChanged(auth, async user => {
         me = { uid: user.uid, name: p.name || user.email, role: p.role || 'user', apps: p.apps || {} };
         await startSession(pModes);
     } catch (e) {
-        await signOut(auth);
-        $('lgErr').textContent = 'Không đọc được thông tin tài khoản: ' + errText(e);
+        /* Không đăng xuất: phiên vẫn được giữ, tải lại trang là vào được */
+        showLogin();
+        $('lgErr').textContent = 'Không kết nối được máy chủ (' + errText(e) + '). Hãy tải lại trang.';
     }
 });
 
 function showLogin() {
+    document.body.classList.add('ready');
     $('loginScreen').style.display = 'flex';
     $('header').style.display = 'none';
     closeMenu(); if ($('infoDlg').open) $('infoDlg').close();
@@ -490,6 +497,7 @@ async function startSession(pModes) {
     const changed = sigOld !== null && sigOld !== sigNow;
     try { localStorage.setItem('thads_modes_sig', sigNow); } catch (e) {}
 
+    document.body.classList.add('ready');
     $('loginScreen').style.display = 'none';
     $('header').style.display = 'flex';
     $('container').style.display = 'block';
