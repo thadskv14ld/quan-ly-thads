@@ -173,17 +173,17 @@ function parseSheet(ws,sname,fname,now){
   for(let i=hi+1;i<rows.length;i++){const r=rows[i],g=k=>m[k]==null?'':r[m[k]];
     if(String(g('npt')).trim()===''||/^(cong|chv|tong)\b/.test(N(g('qd')))){skipped++;continue}
     if(typeof g('qd')==='number'&&typeof g('npt')==='number'){skipped++;continue} // dòng đánh số cột
-    const q=splitND(g('qd')),b=splitND(g('ba')),p=splitP(g('npt')),d=splitP(g('nd'));
+    const q=splitND(g('qd')),b=splitND(g('ba')),p0=splitP(g('npt')),p=splitP(tf(g('npt'))),d=splitP(tf(g('nd')));
     const ad=toIso(g('ad'));let y=ad?+ad.slice(0,4):sy,mo=ad?+ad.slice(5,7):sm;const fl=[];
     if(!ad)fl.push(y?'Không có ngày lưu trữ - lấy năm từ tên Sheet':'Chưa xác định năm lưu trữ');
     if(!q.ok)fl.push('Không tách chắc chắn số/ngày quyết định THA');if(g('ba')!==''&&!b.ok)fl.push('Không tách chắc chắn số/ngày bản án');
     const note=String(g('note')).trim(),res=classify(note,ut);if(res==='Khác')fl.push(note?'Kết quả chưa xác định - kiểm tra ghi chú':'Ghi chú trống - chưa xác định kết quả');
     const rec={file:fname,sheet:sname,row:i+1,imported:now,year:y||'',month:mo||'',archDate:ad,archRaw:String(g('ad')),
       qdSo:q.so,qdDate:q.date,qdRaw:String(g('qd')),baSo:b.so,baDate:b.date,baExtra:b.extra,baRaw:String(g('ba')),
-      nv:money(g('nv')),tien:money(g('tien')),npt:String(g('npt')).trim(),nptName:p.name,nptAddr:p.addr,nd:String(g('nd')).trim(),ndName:d.name,ndAddr:d.addr,
+      nv:fixTerms(money(g('nv'))),tien:money(g('tien')),npt:String(tf(g('npt'))).trim(),nptName:p.name,nptAddr:p.addr,nd:String(tf(g('nd'))).trim(),ndName:d.name,ndAddr:d.addr,
       chv:String(ut?g('dv'):g('chv')).trim(),ut,noteRaw:note,result:res,flags:fl,raw:r.map(String),headers:rows[hi].map(h=>String(h).replace(/\s+/g,' ').trim())};
     rec.hay=N([rec.qdRaw,rec.baRaw,rec.npt,rec.nd,rec.nv,rec.tien,rec.chv,note,rec.year,rec.month?'thang '+rec.month:'',rec.archDate,sname,fname,res].join(' | '));
-    rec.dupKey=N(rec.qdSo)+'|'+N(rec.baSo)+'|'+N(rec.nptName)+'|'+rec.archDate;recs.push(rec)}
+    rec.dupKey=N(rec.qdSo)+'|'+N(rec.baSo)+'|'+N(p0.name)+'|'+rec.archDate;recs.push(rec)}
   return{name:sname,ok:true,reason:'',recs,skipped,ut,hasNV:m.nv!=null||m.tien!=null}}
 function parseWB(wb,fname){const now=new Date().toISOString();return wb.SheetNames.map(n=>parseSheet(wb.Sheets[n],n,fname,now))}
 
@@ -223,23 +223,38 @@ function kqThang(r){if(r.result==='Khác')return'';if(r.kqNhap)return r.kqNhap.s
   const g=tx.match(/^(?:(?:tháng|thang|t)\.?\s*)?((?:1[0-2]|0?[1-9])(?:\s*[,+&;\-]\s*(?:(?:tháng|thang|t)\.?\s*)?(?:1[0-2]|0?[1-9]))*)\s*(?:[\/.]|năm)\s*((?:19|20)\d{2})\.?$/);
   if(g){const sep=(g[1].match(/[,+&;\-]/)||[','])[0];return g[1].match(/\d+/g).map(x=>x.padStart(2,'0')).join(sep)+'/'+g[2]}
   const y=r.archDate?r.archDate.slice(0,4):r.year,m=r.archDate?r.archDate.slice(5,7):r.month;return y&&m?String(m).padStart(2,'0')+'/'+y:''}
+/* Thay cụm từ khi nhập Excel: Hoàn dự phí / HDP -> Hoàn trả TUAP; NSNN -> Ngân sách nhà nước */
+const fixTerms=s=>String(s==null?'':s).normalize('NFC').replace(/(^|[^\p{L}\d])ho[àa]n\s+d[ựu]\s+ph[íi](?![\p{L}\d])/giu,'$1Hoàn trả TUAP').replace(/(^|[^\p{L}\d])HDP(?![\p{L}\d])/giu,'$1Hoàn trả TUAP').replace(/(^|[^\p{L}\d])NSNN(?![\p{L}\d])/giu,'$1Ngân sách nhà nước');
+const tf=v=>typeof v==='string'?fixTerms(v):v;
+/* Năm sinh: nhận các kiểu "Tên - 1983", "Tên, 1983", "Tên, sinh năm 1983", "Tên 1983"; tên người đứng sau không có dấu ngăn vẫn được tách riêng */
+const YR='(?:19|20)\\d{2}',SUR=/^(Nguyễn|Ng|Trần|Lê|Phạm|Huỳnh|Hoàng|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Đào|Đinh|Mai|Trương|Lý|Đoàn|Lương|Trịnh|Phùng|Tạ|Cao)$/iu,TIT=/^(Ông|Bà|Anh|Chị)$/u;
+const NRUN=new RegExp('(^|[^\\p{L}\\d])((?:[Öö]ng\\s+|[Bb]à\\s+|[Aa]nh\\s+|[Cc]hị\\s+)?)((?:\\p{Lu}\\p{L}*\\s+){1,5}\\p{Lu}\\p{L}*)(?=\\s*(?:[-–:,]\\s*|\\s)(?:(?:sinh\\s*năm|năm\\s*sinh)\\s*:?\\s*)?'+YR+'(?![\\d/]|\\.\\d))','gu');
+const YF=new RegExp('^((?:(?:[Öö]ng|[Bb]à|[Aa]nh|[Cc]hị|[Vv]ợ chồng)\\s+)?[^\\d,;()\\n]{2,60}?)\\s*(?:[-–:]\\s*|,\\s*|\\s)(?:(?:sinh\\s*năm|năm\\s*sinh)\\s*:?\\s*)?('+YR+')(?![\\d/]|\\.\\d)\\s*(?:[,;.]\\s*|\\s)?([\\s\\S]*)$','u');
+const splitYr=t=>t.replace(NRUN,(m,pre,tt,run,off,str)=>{const before=str.slice(0,off+pre.length);
+  if(!/\S/.test(before)||/[;\n]\s*$/.test(before)||/(^|\s)(?:và|cùng)\s*$/i.test(before)||/(^|\s)(?:\d+[.)]|[-+•])\s*$/.test(before))return m;
+  let w=run.split(/\s+/),lead='';
+  if(!tt&&w.length>=3){let k=w.findIndex(x=>SUR.test(x)||TIT.test(x));if(k<0&&w.length>3)k=w.length-3;if(k>0&&w.length-k>=2){lead=w.slice(0,k).join(' ')+' ';w=w.slice(k)}}
+  return pre+lead+'\n'+tt+w.join(' ')});
+/* Năm sinh đứng riêng cạnh tên (chỉ khi 1 người) hiển thị ngay sau tên */
+const yrOf=(n,a)=>{const m=/^sinh năm ((?:19|20)\d{2})(?:,\s*([\s\S]*))?$/.exec(a||'');return m&&!/,/.test(n)?[n,m[2]||'',m[1]]:[n,a,'']};
 /* Tách từng đương sự từ ô gốc; dòng không chắc là tên mới thì giữ làm thông tin của người phía trên */
 function people(raw,name,addr){const HON=/^(\d+\s*[.)\/]\s*|[-+•]\s*)?(vợ chồng|ông|bà|anh|chị|công ty|cty|ngân hàng|doanh nghiệp|hợp tác xã|chi cục|cục)(?=\s)/i;
   const AD=x=>/^(trú|địa chỉ|cùng|sinh |cccd|số |\d)/i.test(x)||ADDR.test(N(x)+' ');
   const isName=(x,min)=>{if(HON.test(x))return true;const h=x.split(/\s+(?:và|do|cùng là|là người)\s+/)[0],w=h.split(/\s+/);return !/\d|,/.test(h)&&w.length>=min&&w.length<=7&&w.every(t=>/^\p{Lu}/u.test(t))&&!ADDR.test(N(h)+' ')};
-  const segs=String(raw||'').normalize('NFC')
+  const yfix=x=>{const m=YF.exec(x);if(!m)return x;const nm=m[1].trim();if(!isName(nm,2))return x;return nm+', sinh năm '+m[2]+(m[3]?', '+m[3].trim():'')};
+  const segs=splitYr(String(raw||'').normalize('NFC'))
     .replace(/((?:tỉnh|thành phố)\s+\p{Lu}\p{Ll}*(?:\s+\p{Lu}\p{Ll}*){0,3})\s*[,.]\s*(?=(?:(?:ông|bà|anh|chị)\s+)?\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*){2,5}(?:\s+và\s|\s*[;,]|\s+do\s|$))/gu,'$1\n')
     .split(/[\n;]+/).map(x=>x.trim().replace(/[,.]$/,'')).filter(Boolean);
   if(!segs.length)return[[name,addr]];const P=[];let cur=null;
   const add=n=>{if(!cur||cur.a.length||/thi hanh an|ngan sach/.test(N(cur.n.join(' '))))P.push(cur={n:[],a:[]});cur.n.push(n)};
-  segs.forEach(x=>{const m=x.match(/^([^,]+?)(?:,\s*|\s+(?=(?:trú|địa chỉ|sinh năm)\s))(.+)$/i);
+  segs.forEach(x=>{const x0=x;x=yfix(x);const yf=x!==x0;const m=x.match(/^([^,]+?)(?:,\s*|\s+(?=(?:trú|địa chỉ|sinh năm)\s))(.+)$/i);
     const place=m&&!/\d|,/.test(m[2])&&/^\p{Lu}\p{L}*(\s+\p{Lu}\p{L}*){0,2}$/u.test(m[2])&&!/^(Nguyễn|Trần|Lê|Phạm|Huỳnh|Hoàng|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Đào|Đinh|Mai|Trương|Ông|Bà)\s/iu.test(m[2]);
-    if(m&&isName(m[1],cur?3:2)&&(AD(m[2])||place)){add(m[1]);cur.a.push(m[2])}
+    if(m&&isName(m[1],yf?2:cur?3:2)&&(AD(m[2])||place)){add(m[1]);cur.a.push(m[2])}
     else if(!cur||isName(x,3)||(!cur.a.length&&/^\p{Lu}{2,6}$/u.test(x)))add(x);
     else cur.a.push(x)});
-  P.forEach(c=>c.n=c.n.map(x=>x.replace(/^NSNN$/i,'Ngân sách nhà nước').replace(/^HDP$/i,'Hoàn dự phí')));
+  P.forEach(c=>c.n=c.n.map(x=>fixTerms(x)));
   return P.map(c=>[(c.n.length>1?c.n.map(x=>x.replace(/^vợ chồng\s+/i,'')):c.n).join(', '),c.a.join(', ').replace(/^(.*?), ((?:xã|phường|thị trấn) .*)$/,'$1, $2')])}
-const party=(raw,n,a)=>people(raw,n,a).map(([x,y])=>`<div class=ps><b>${esc(x)}</b>${y?`<div class=sm>${esc(y)}</div>`:''}</div>`).join('');
+const party=(raw,n,a)=>people(raw,n,a).map(([x0,y0])=>{const [x,y,yr]=yrOf(x0,y0);return`<div class=ps><b>${esc(x)}</b>${yr?` <span class=sm>(sinh năm ${yr})</span>`:''}${y?`<div class=sm>${esc(y)}</div>`:''}</div>`}).join('');
 const KQC={'Thi hành xong':'k1','Đình chỉ':'k2','Trả đơn':'k3','Ủy thác':'k4'};
 const AG=/thads|thi hanh an|chi cuc|^cuc /;
 /* Hồ sơ ủy thác: cơ quan nhận ủy thác hiện ở Ghi chú, cột Chấp hành viên chỉ hiện tên người */
@@ -324,7 +339,7 @@ function openRec(id){const r=ALL.find(x=>x.id==id);if(!r)return;const m=$('#moda
   const ic=d=>`<svg width=14 height=14 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round><path d="${d}"/></svg>`;
   const f=(t,v,w)=>`<div class="df${w?' wide':''}"><label>${t}</label><div>${v||'<i class=nd0>chưa có thông tin</i>'}</div></div>`;
   const nvf=(k,t)=>f(t,`<span class=nvv>${r[k]?esc(r[k]):'<i class=nd0>chưa có thông tin</i>'}</span><span class="ib nop">${r[k]?`<button data-nv=${k} title="Sửa">${ic('M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z')}</button><button data-nvx=${k} title="Xóa">${ic('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14')}</button>`:`<button data-nv=${k} title="Thêm">${ic('M12 5v14M5 12h14')}</button>`}</span>`);
-  const pp=(raw,n,a)=>people(raw,n,a).map(([x,y])=>`<p><b>${esc(x)}</b>${y?', '+esc(y):''}</p>`).join('');
+  const pp=(raw,n,a)=>people(raw,n,a).map(([x0,y0])=>{const [x,y,yr]=yrOf(x0,y0);return`<p><b>${esc(x)}</b>${yr?' (sinh năm '+yr+')':''}${y?', '+esc(y):''}</p>`}).join('');
   const so=(a,d,raw)=>a?`<b>${esc(a)}</b>${d?', ngày '+fd(d):''}`:esc(raw);
   const t=kqThang(r),hs=r.headers.map(N),H=r.headers.map(esc),C=r.raw.map((c,i)=>/ngay|thang/.test(hs[i]||'')&&/^\d{5}(\.\d+)?$/.test(c)?fd(new Date(Math.round((c-25569)*864e5)).toISOString().slice(0,10)):esc(c));
   if(H.length&&!hs.some(h=>/nghia vu/.test(h))){let i=hs.findIndex(h=>/chap hanh vien/.test(h));if(i<0)i=H.length;while(C.length<H.length)C.push('');H.splice(i,0,'Nghĩa vụ phải thi hành','Số tiền phải thi hành');C.splice(i,0,esc(r.nv),esc(r.tien))}
